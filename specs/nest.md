@@ -7,7 +7,7 @@ alone; the only reward is the pet (no shop, no coins on screen).
 **Changed 2026-10-31: Chacho now says in Hebrew how to play** (package B, see "Hebrew guidance" at the end): short Hebrew
 *instructions* only (what to do in a game), never translations of the English words; the parent's switch `Girls.NestHebrew`.
 What follows was the rule until then. **No Hebrew voice (owner, 2026-10-27: "בלי עברית וכרגע בלי הקלטות").** The kid hears
-Chacho's English (Chatterbox since 2026-10-29, `specs/voice.md`; Kokoro before): Chacho shows each game himself, a hand shows
+Chacho's English (voice Achird since 2026-12-30, `specs/voice.md`): Chacho shows each game himself, a hand shows
 where to tap or drag, and the instructions are short English lines that come back every day. Hebrew is text for grown-ups
 (the parents' card, the microphone sheet, the note behind a long press on Chacho). The games plan: https://claude.ai/artifact/GfzVYFfXfE4HRa2nMKy13T (phases 1 to 4
 built 2026-10-27).
@@ -170,8 +170,8 @@ Every picture is a clay sticker made for the Nest in the pets' world (Gemini she
 `tools/nest_art.py`), written by `tools/nest_pics.py` at 320 px; Fluent Emoji 3D (MIT) is only the fallback for a name with no
 clay version. Places and coloring pages are drawn in code.
 
-Audio (`docs/nest/audio/`, `python tools/nest_audio.py`, only what changed; the list is `tools/nest-audio-list.js`), all
-Kokoro, Chacho's voice `am_fenrir`, slow: `w-<word>` (say), `f-<word>` (find), `p-<unit>` (phrase), `m-<move>` (Chacho
+Audio (`docs/nest/audio/`, `python tools/voice_google.py`, only what changed; the list is `tools/nest-audio-list.js`), all
+in Chacho's voice (`specs/voice.md`), slow: `w-<word>` (say), `f-<word>` (find), `p-<unit>` (phrase), `m-<move>` (Chacho
 says), `g-<word>` ("Give me the ...!"), `s-<word>` (its sound), `d-<word>` ("Put on the ...!"), `k-<page>` (a coloring
 page), `c-<unit>-<n>` (a chant line), `t-<unit>-<n>` (a story page), `en-<key>`. Raise `NEST_V` in Index.html after new
 recordings (it also versions nest.js and play.js).
@@ -382,13 +382,11 @@ Not built yet from the plan's stage E: the audio episode for the car for every u
 
 The complaint: the youngest did not know how to go on or where to tap. Plan, research and the owner's picks:
 https://claude.ai/artifact/HxuLLJMqaNSorPJryBpmya (Hebrew only for instructions, never translating a word; Chacho himself
-speaks it; package B; off by default from age 6). The voice: Chacho's own (Chatterbox Multilingual, `language_id='he'`, from
-niqqud text, the calm setting; the owner chose it over a native Hebrew voice and a human recording,
-https://claude.ai/artifact/QhT8dKgqiNPqZh57HHuTyE). "Hebrew says how, English says what."
+speaks it; package B; off by default from age 6). The voice: Achird, as in English, with a director's note (native
+Israeli, warm, talking to a three-year-old); the owner approved it on 2026-12-30 in place of the Chatterbox Hebrew. "Hebrew says how, English says what."
 
 - **Lines**: `EQ_NEST.he` (41: navigation, the ladder's `stuck-*`, one a game; `peek2` is Peekaboo from age 4), recorded by
-  `EnglishLessons-work/hebrew-voice` (`guide_lines.py` holds the niqqud text: כּוֹל for כל, few words with ר; `kernel3/guide.py`
-  on Kaggle, six takes a line, Whisper large-v3 picks), in `docs/nest/he/<key>.mp3`, said as `h-<key>` (`nestClip`; the phone's
+  `EnglishLessons-work/voice-gemini/he` (`specs/voice.md`), in `docs/nest/he/<key>.mp3`, said as `h-<key>` (`nestClip`; the phone's
   own voice never reads them). nest-check: every key the code says has a line and a recording, every game has a line.
 - **When** (`nkHeMode`, play.js): the parent's switch `Girls.NestHebrew` (the kid card: auto, always, off; `apiParentNestHebrew`,
   audited). Auto = on up to age 5. A game's Hebrew intro (`nkHeIntro`, before the English intro) the first two times the kid

@@ -429,7 +429,7 @@ window.EQ_NEST = {
     review: ['היום חוזרים על מילים מהימים האחרונים. בקשו מהילד ללמד אתכם שלוש מילים.',
       'אמרו מילה באנגלית, והילד מצביע על הדבר בבית או עושה את התנועה.']
   },
-  // Chacho's English lines (Kokoro, am_fenrir). The kid hears no Hebrew (owner, 2026-10-27): these short lines, the same
+  // Chacho's English lines (specs/voice.md). The kid hears no Hebrew (owner, 2026-10-27): these short lines, the same
   // every day, are the instructions, and Chacho shows each game first.
   en: {
     hi: "Hi! Let's play!",
@@ -559,8 +559,8 @@ window.EQ_NEST = {
     dress: 'מלבישים: צ׳אצ׳ו אומר מה ללבוש, והילד גורר את הבגד לדובי.',
     teach: 'תלמד את ההורה: הילד אומר לכם את המילה. לחצו על האגודל כשהבנתם.',
     done: 'סיימנו להיום. מחר יש משחקים אחרים.'
-  },  // Chacho's Hebrew guidance (package B, owner 2026-10-31): how to play, never what a word means. Spoken by Chacho (Chatterbox
-  // Multilingual on Kaggle, from niqqud text; EnglishLessons-work/hebrew-voice), docs/nest/he/<key>.mp3, said as h-<key>.
+  },  // Chacho's Hebrew guidance (package B, owner 2026-10-31): how to play, never what a word means. Spoken by Chacho (voice Achird,
+  // directed Gemini TTS; EnglishLessons-work/voice-gemini/he), docs/nest/he/<key>.mp3, said as h-<key>.
   // Navigation, the help ladder (stuck-*), then one line a game (peek2: Peekaboo from age 4). The parent can turn it off.
   he: {
     egg: 'בואו נתחיל! לוחצים על הביצה.',
@@ -595,7 +595,7 @@ window.EQ_NEST = {
     parrot: 'מדברים אליי, ואני עונה כמו תוכי!',
     peep: 'מקשיבים לשם, ולוחצים עליו כשהוא קופץ.',
     nono: 'לפעמים אני טועה! אם טעיתי, לוחצים לא. אם צדקתי, לוחצים כן.',
-    slice: 'מקשיבים, וחותכים באצבע את הנכון!',
+    slice: 'מקשיבים, וחותכים עם האצבע את הנכון!',
     cards: 'שמים קלף באותו צבע, או באותו מספר. אין? לוקחים קלף.',
     house: 'זה הבית שלי! נוגעים בכל מה שרוצים.',
     where: 'איבדתי משהו! מקשיבים, ומחפשים אותו בתמונה.',

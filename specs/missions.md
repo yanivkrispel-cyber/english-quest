@@ -130,8 +130,8 @@ and the daily cap). "Something wrong here?" under an explanation sends `apiFlag`
 
 The first week: for every level the first three grammar and listening topics, the first two vocabulary topics and the first
 reading topic (54 missions); that covers what any kid gets in the coming week, since the app started on 2026-10-08.
-Writing days have the Writer's Desk since 2026-11-01 (above). Listening episodes are recorded with Kokoro (`tools/missions_audio.py`,
-kokoro-onnx, Apache 2.0) into `docs/missions/audio/<mission>-<part>.mp3`.
+Writing days have the Writer's Desk since 2026-11-01 (above). Listening episodes are recorded with `tools/voice_google.py`
+(`specs/voice.md`) into `docs/missions/audio/<mission>-<part>.mp3`.
 
 Month 2 (2026-11-01, review finding 13): 28 more missions each for A1 and A2 (239 in all), the next catalog topics of
 every section (g10-g17, v06-v09, l10-l17, r05-r08, u05-u08), so the youngest kids have about eight weeks before the link

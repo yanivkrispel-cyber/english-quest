@@ -43,10 +43,10 @@ first. Tablets get the phone layout scaled (`tabletFit`); never add width breakp
 1. Edit `src/` (server: `Code.js`, `Push.js`; UI: `Index.html`). Game content: `docs/games.js`
    (check with `node test/games-check.js`); pet art: see `tools/PETS.md`. Mission content: `docs/missions/<level>.js`
    (`node test/missions-check.js`, then `node tools/missions-index.js` to rewrite `src/MissionIndex.js`, then record new
-   episodes with `python tools/voice.py` and raise `MISSIONS_V` in Index.html). Talk with Chacho scripts:
-   `docs/talk/<level>.js` (`node test/talk-check.js`, then `python tools/voice.py` and raise `TALK_V`). **Every spoken
-   line is Chacho in Chatterbox** (`specs/voice.md`): new words or sentences in games and missions also go through
-   `python tools/voice.py` (then raise `SAY_V`), or the phone's voice reads them.
+   episodes with `python tools/voice_google.py` and raise `MISSIONS_V` in Index.html). Talk with Chacho scripts:
+   `docs/talk/<level>.js` (`node test/talk-check.js`, then `python tools/voice_google.py` and raise `TALK_V`). **Every spoken
+   line is Chacho in one voice, Achird** (`specs/voice.md`): new words or sentences in games and missions also go through
+   `python tools/voice_google.py` (then raise `SAY_V`), or the phone's voice reads them.
 2. `node test/sim.js` (extend it for new server behaviour), `node test/ui-check.js` (Index.html traps) and, for
    crypto, `node test/push-crypto.js`.
 3. Visual check: `node test/preview.js`, serve `app/` (`python -m http.server 8765`), open
@@ -155,10 +155,10 @@ first. Tablets get the phone layout scaled (`tabletFit`); never add width breakp
 - Mission CSS classes start with `m`/`ms`, and two collided with older ones (`.mbar` of the duo streak, `.mstar` of the
   map): check `grep -n "\.<name>[{ :.,]"` before adding a class. The single-token `spot`/`teach` questions can only
   replace one word (`*word*` → `fix`): word-order mistakes need a `build` question instead.
-- **Chacho's voice is Chatterbox on Kaggle** (`tools/voice.py`, `specs/voice.md`, owner's pick 2026-10-29): the old Kokoro tools
-  refuse to run without `--kokoro`. The Bash tool's heredocs eat backslashes in regexes too (a `\1` became a control
+- **Chacho's voice is Achird** (Google Chirp 3 HD, `tools/voice_google.py`, `specs/voice.md`, owner's pick 2026-12-30), inside a free
+  monthly allowance that the tool counts and never passes. The old Chatterbox and Kokoro tools refuse to run. The Bash tool's heredocs eat backslashes in regexes too (a `\1` became a control
   character in voice_kernel.py): write Python with the Write tool.
-- Kokoro (the old voices, now only for `python tools/voice.py refs`) lives outside the repo in `C:\Dev\EnglishLessons\kokoro` (`kokoro-v1.0.onnx`,
+- Kokoro (the first voices, retired) lives outside the repo in `C:\Dev\EnglishLessons\kokoro` (`kokoro-v1.0.onnx`,
   `voices-v1.0.bin`); `pip install kokoro-onnx soundfile` needed several tries on this network (`--retries 10`).
   `tools/missions-audio.json` remembers what was recorded; only changed parts are recorded again.
 - **Talk & Tap owns the names `talk*` / `TALK`** (Duels.js, Index.html). Talk with Chacho is `chat*` / `CHAT` in code
@@ -255,7 +255,7 @@ Talk with Chacho (built 2026-10-26 overnight, spec `specs/talk.md`, server `src/
 one after Use it in every mission and one home scene a day; recorded Chacho lines, the phone's speech recognition matched to
 the script by keywords, tiles and a Hebrew hint; a bonus only. Preview: `?talk` (and the button in `?missions`). Stage 0 gate on
 the admin's Pilot card. Writing rules for new scripts: `tools/TALK-WRITING.md`. Live @35 on 2026-10-27; all 4,502
-clips recorded the same day (`TALK_V` 2, @37). After changing a script, run `python tools/voice.py` (it records only
+clips recorded the same day (`TALK_V` 2, @37). After changing a script, run `python tools/voice_google.py` (it records only
 changed lines and resumes where it stopped), then raise `TALK_V`, build Pages and push.
 
 Chacho's Nest (built 2026-10-27, spec `specs/nest.md`, server `src/Nest.js`, content `docs/nest/`): ages 2 to 7, `Girls.Level = nest`
@@ -264,15 +264,15 @@ Chacho's Nest (built 2026-10-27, spec `specs/nest.md`, server `src/Nest.js`, con
 iPhones) are in Index.html; the session engine and its 18 games are `docs/nest/play.js` (loaded with nest.js; every
 top-level name starts with nk/NK, and nest-check fails on a name shared with Index.html). A unit is four days (`n04`,
 `n04.b`, `n04.c`, `n04.d`), a review one (`r02`). Content: edit `docs/nest/nest.js`, then `python tools/nest_pics.py`,
-`python tools/voice.py`, `node tools/nest-index.js`, `node test/nest-check.js`, and raise `NEST_V`. Dev: Mia 5151 (age 4),
+`python tools/voice_google.py`, `node tools/nest-index.js`, `node test/nest-check.js`, and raise `NEST_V`. Dev: Mia 5151 (age 4),
 `test/tablet.html?screen=nest|nest-meet|nest-find|nest-say|nest-done&phones`; every game in phone frames:
 `test/nest-games.html?all` (lists screens that scroll) or `?unit=n07&game=give&age=4`. A new audio folder needs its path in
 `run_worker_first` (wrangler.jsonc), or Safari plays nothing.
 **Chacho is a he** (Hebrew: צ׳אצ׳ו אומר, שואל). Nest pictures are clay stickers made for the app (`tools/NEST-ART.md`), never emoji.
 **Chacho says in Hebrew how to play, never what a word means** (owner, 2026-10-31, package B; it replaces "no Hebrew" of 2026-10-27):
-`EQ_NEST.he` lines, recorded in Chacho's voice (Chatterbox Multilingual from niqqud text, `EnglishLessons-work/hebrew-voice`, files
+`EQ_NEST.he` lines, recorded in Chacho's voice (Achird, directed Gemini TTS, `EnglishLessons-work/voice-gemini/he`, files
 `docs/nest/he/`, keys `h-<key>`), the help ladder (`nkLadder`), the "together" round and the picture path; the parent's switch
-`Girls.NestHebrew`. Spec: `specs/nest.md`, "Hebrew guidance". The words, praise and songs stay English (Chatterbox,
+`Girls.NestHebrew`. Spec: `specs/nest.md`, "Hebrew guidance". The words, praise and songs stay English (Achird,
 `specs/voice.md`). Grown-ups only, screen time and no numbers for Nest kids (2026-11-01): `specs/nest.md`; parents' weekly
 sentence: `src/Learned.js`.
 

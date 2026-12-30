@@ -1,11 +1,11 @@
-// Prints every line the app speaks, as JSON for tools/voice.py (Chacho's voice, Chatterbox):
+// Prints every line the app speaks, as JSON for tools/voice_google.py (Chacho's voice):
 // [{ id, text, kind, level, ref }]. id is the file it becomes under docs/ (without .mp3):
 //   talk/audio/<clip>         Talk with Chacho (tools/talk-audio-list.js)
 //   nest/audio/<clip>         the Nest (tools/nest-audio-list.js)
 //   missions/audio/<ep>-<part>#<k>   one line of a radio show; the lines of a part are joined into <ep>-<part>.mp3
 //   say/<key>                 a word or sentence the games and missions read aloud (sayWord, sayIt, Read to me);
 //                             key = sayKey(text), the same function as in Index.html
-// ref is the voice: 'coco' or the Kokoro voice a radio character had, cloned from a clip of it.
+// ref is the voice: 'coco' or the Kokoro voice a radio character had; voice_google.py gives each its new voice (CAST).
 const { execFileSync } = require('child_process');
 const path = require('path');
 const fs = require('fs');

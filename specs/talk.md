@@ -40,7 +40,7 @@ short forms opened; `chatHit`: a keyword or a simple ending; a branch = every ke
 
 Checks: `node test/talk-check.js` (shapes, lengths per level, privacy and harsh words, every mission has a talk, 15 scenes
 per level, and every sample answer `x` lands on its expected branch with the app's own matcher). Recordings:
-`python tools/talk_audio.py` (Kokoro, voice `af_heart`, only new or changed lines; `tools/talk-audio.json`), then raise
+`python tools/voice_google.py` (`specs/voice.md`, only new or changed lines), then raise
 `TALK_V`.
 
 ## Server: `src/Chat.js`

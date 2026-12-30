@@ -4401,9 +4401,9 @@ async function flushPending(){
   if (!G && document.getElementById('petimg')) renderDash();
 }
 
-// Read-aloud (Hear it, word taps, Read to me): Chacho's recordings in docs/say (tools/voice.py). The phone's own voice
+// Read-aloud (Hear it, word taps, Read to me): Chacho's recordings in docs/say (tools/voice_google.py). The phone's own voice
 // only for a text without a recording, or when the recording cannot play (offline).
-const SAY_V = 3;
+const SAY_V = 4;
 let SAY = null, sayAudio = null, sayLoading = false;
 // FNV-1a of the lower-cased text with its spaces collapsed; the same function as sayKey in tools/voice-list.js.
 function sayKey(text){
@@ -4545,7 +4545,7 @@ function chatModel(turn, text){
 // Said back after a recast: close enough when most of the model's words are there.
 const CHAT_CLOSE = 0.6;
 
-const MISSIONS_V = 6, MS_PARTS = ['Hook', 'Learn', 'Practice', 'Use it', 'Finish'];
+const MISSIONS_V = 7, MS_PARTS = ['Hook', 'Learn', 'Practice', 'Use it', 'Finish'];
 const MS_TYPES = { grammar: ['Grammar Lab', 7], vocabulary: ['Word Pack', 7], listening: ['Radio Show', 8], reading: ['Story Cards', 8],
   'use-of-english': ['Newsroom', 7], writing: ['Writer\'s Desk', 9] };
 let MS = null, msTick = null, msAudio = null;
@@ -4994,7 +4994,7 @@ function msRemind(){
 }
 
 // Read to me: Chacho's recording of the story card, the word he is saying lit up from the word times of the recording
-// (tools/voice.py); without a recording the phone reads it and tells us where it is.
+// (tools/voice_google.py); without a recording the phone reads it and tells us where it is.
 function msReadAloud(c){
   const box = document.getElementById('mstory');
   if (!box) return;
@@ -5567,7 +5567,7 @@ async function previewMission(id, label){
 // voice or tile, then the talk goes on); an open question answered with enough words gets `o` and the closest model as
 // a quiet "Another way to say it". Voice XP only for a branch or an answer with enough words (chatEnough), or the model
 // said back. Settings.TalkRecast = off turns the recast step off (the model line stays).
-const TALK_V = 8;
+const TALK_V = 9;
 const CHAT_PET = {
   start: ['Your turn soon! Tap the mic and talk.', 'Talk to Chacho! I am right here.', 'Speak English with Chacho. You can do it!'],
   voice: ['You said it!', 'Out loud! Keep going!', 'Chacho heard you!', 'So cool! Keep going!', 'Yes! Out loud!'],
@@ -8969,7 +8969,7 @@ function auditRender(pin){
 // Listening and pictures only, and only Chacho's English (no Hebrew voice): he shows each game first. No reading, timers
 // or fail screens, and the pet is the only reward. Content: docs/nest/nest.js (EQ_NEST); the session engine and its
 // games: docs/nest/play.js; recordings: docs/nest/audio (tools/nest_audio.py).
-const NEST_V = 22, NEST_PRAISE = ['yes', 'great', 'wow', 'super'];
+const NEST_V = 23, NEST_PRAISE = ['yes', 'great', 'wow', 'super'];
 let NE = null, nestLoading = null, nestAudioEl = null, nestQueue = null, nestMic = null;
 function loadNest(){
   if (window.EQ_NEST && typeof NK === 'object' && typeof nkActorOn === 'function' && typeof nkHome === 'function' && typeof nkEchoStart === 'function' && typeof nkStickers === 'function' && typeof nkArcade === 'function') return Promise.resolve(window.EQ_NEST);

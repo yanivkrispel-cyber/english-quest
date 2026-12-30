@@ -280,6 +280,7 @@ def write_keys(st, all_lines):
 
 
 def main():
+    raise SystemExit('Retired 2026-12-30: Chacho is Achird now, use tools/voice_google.py (specs/voice.md)')
     if 'refs' in sys.argv[1:]:
         return make_refs()
     all_lines = lines()
