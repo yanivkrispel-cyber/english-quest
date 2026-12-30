@@ -8475,8 +8475,10 @@ function joinForm(){
 }
 // The kid's own link: it opens the app signed in (takeHi). The name and PIN ride in the #part, which never reaches a server.
 const kidLink = (base, name, pin) => base + '#hi=' + btoa(encodeURIComponent(name) + '.' + pin).replace(/=+$/, '');
+// again: she already started, so the message is only the way back in.
+const againInvite = (base, k) => `היי ${k.name}! 👋\nזה הקישור האישי שלך לאנגלית עם צ׳אצ׳ו:\n${kidLink(base, k.name, k.pin)}\n\nלוחצים ונכנסים, בלי סיסמה. כל מה שצברת מחכה לך שם.\nאם פעם יבקשו ממך קוד: ${k.pin}`;
 const nestInvite = (base, k) => `הקישור של ${k.name} לקן של צ׳אצ׳ו, אנגלית לקטנטנים בשמיעה ובתמונות 🦜\n${kidLink(base, k.name, k.pin)}\n\nפותחים את הקישור בטאבלט או בטלפון שהילד משחק בו, ונכנסים בלחיצה. אפשר גם להתקין שם כאפליקציה. 5 דקות ביום, ועם הקטנים כדאי לשבת ליד.\nאם פעם יבקשו קוד: ${k.pin}`;
-const kidInvite = (base, k) => k.nest ? nestInvite(base, k) : `היי ${k.name}! 👋\nזה הקישור האישי שלך לאפליקציית האנגלית:\n${kidLink(base, k.name, k.pin)}\n\nלוחצים ונכנסים, בלי סיסמה. מתחילים במבחן רמה קצר (בערך 8 דקות), ואז נפתחות המשימות, המשחקים והחיה שלך.\nאם פעם יבקשו ממך קוד: ${k.pin}\n10 דקות ביום, בהצלחה! 💪`;
+const kidInvite = (base, k) => k.nest ? nestInvite(base, k) : k.again ? againInvite(base, k) : `היי ${k.name}! 👋\nזה הקישור האישי שלך לאפליקציית האנגלית:\n${kidLink(base, k.name, k.pin)}\n\nלוחצים ונכנסים, בלי סיסמה. מתחילים במבחן רמה קצר (בערך 8 דקות), ואז נפתחות המשימות, המשחקים והחיה שלך.\nאם פעם יבקשו ממך קוד: ${k.pin}\n10 דקות ביום, בהצלחה! 💪`;
 // A kid plays on this phone: sign her in here (the parent's phone, or a shared tablet).
 function kidHere(groupId, name, pin){
   store.set('eq_group', groupId); store.set('eq_auth', { name, pin }); pub = null;
@@ -10938,7 +10940,7 @@ function girlCard(g, isAdmin, grp){
     s.total ? `<span class="chip">${icon('check-circle')} ${T(`${s.total} tasks total`, `${nest ? 'שיעורים' : 'משימות'} בסך הכול: ${s.total}`)}</span>` : '',
     g.chat && g.chat.week ? `<span class="chip teal">${icon('microphone')} ${T(`${g.chat.weekVoice}/${g.chat.week} talks out loud`, `שיחות בקול השבוע: ${g.chat.weekVoice} מתוך ${g.chat.week}`)}</span>` : ''
   ].filter(Boolean).join('');
-  const tr = g.track;
+  const tr = g.track, sendKid = g.pin && grp ? waLink(kidInvite(grp.link, { name: g.girl.name, pin: g.pin, nest: !!g.nest, again: s.total > 0 })) : '';
   return `<div class="glass panel">
     <div class="row-flex between">
       <div class="row-flex">${petFace(g.pet, g.girl.color, g.girl.name)}
@@ -10952,8 +10954,9 @@ function girlCard(g, isAdmin, grp){
     ${nestParentCard(g)}
     ${ageRow(g)}
     ${nestMinRow(g)}${nestPerDayRow(g)}${nestArcadeRow(g)}${nestHebrewRow(g)}${micRow(g)}${remindRow(g)}
+    ${isAdmin && g.pin && grp ? `<div class="row-flex mt-s"><a class="btn btn-teal btn-sm" href="${esc(sendKid)}" target="_blank" rel="noopener">${icon('whatsapp-logo')} Send personal link</a></div>` : ''}
     ${!isAdmin && g.pin && grp ? `<div class="row-flex mt-s he" dir="rtl" lang="he" style="gap:8px;flex-wrap:wrap">
-      <a class="btn btn-teal btn-sm" href="${esc(waLink(kidInvite(grp.link, { name: g.girl.name, pin: g.pin, nest: !!g.nest })))}" target="_blank" rel="noopener">${icon('whatsapp-logo')} שליחת הקישור האישי</a>
+      <a class="btn btn-teal btn-sm" href="${esc(sendKid)}" target="_blank" rel="noopener">${icon('whatsapp-logo')} שליחת הקישור האישי</a>
       <button class="btn btn-glass btn-sm" data-kidhere="${esc(g.girl.name)}" data-kidpin="${esc(g.pin)}" data-kidgroup="${esc(grp.id)}">${icon('device-mobile')} משחק בטלפון הזה</button>
       <span class="chip">${icon('key')} קוד גיבוי: <bdi>${esc(g.pin)}</bdi></span></div>` : ''}
     ${g.chat && g.chat.best ? `<div class="sub mt-s" style="font-size:13px">${icon('chats-circle')} ${T('Said to Chacho this week:', 'משפט מהשיחה עם צ׳אצ׳ו השבוע:')} <bdi dir="ltr">"${esc(g.chat.best)}"</bdi></div>` : ''}
