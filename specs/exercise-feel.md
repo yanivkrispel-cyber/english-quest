@@ -18,13 +18,16 @@ The server did not change.
 - Long text scrolls inside the sheet. The speaker appears only when a recording exists. At A1 and A2 the sentence plays by
   itself, if the sound is on; from B1 up, only on a tap. The phone's own voice never starts by itself.
 - The flag ("Something wrong here?") takes two taps.
-- Answers carry a check or a cross, not only a color. Screen readers hear the verdict, the answer and the reason once
+- Answers carry a check or a cross, not only a color: options, the typed word, the built sentence, the spelled word, a gap. Screen readers hear the verdict, the answer and the reason once
   (`announce`), and the focus moves to Next.
-- A miss with a Hebrew note (`he`) opens it by itself when Hebrew help is on.
+- A miss with a Hebrew note (`he`) opens it by itself when Hebrew help is on, above the English reason. Without one, the
+  mission's Hebrew rule (`learn.he`) waits behind the button.
+- A missed sort lists only the words that were in the wrong group; the first wrong word or gap is scrolled above the sheet.
+- The keyboard goes on from the next tile, the new question, or the card's title.
 
 ## Who reacts
 
-The pet asks, Chacho answers. Right: thumbs, happy, clap, cheer. Miss: thinking, point. Never sad, shy, confused or oops
+The pet asks, Chacho answers. Right: thumbs, happy, cheer, celebrate (never clap: small, it looks worried). Miss: thinking, point. Never sad, shy, confused or oops
 after an answer. From B1 up Chacho is smaller and does not bounce. Finish screens no longer show an "oops" pet.
 
 ## Progress and combo
@@ -38,7 +41,7 @@ after an answer. From B1 up Chacho is smaller and does not bounce. Finish screen
 ## Fix your mistakes
 
 After the last question the result is sent **first**. Then, if something was missed, a card offers to fix it, with an equal
-"Not now". It is a second `MS` / `G` object (`fix: true`, `parent`), so the real one cannot change.
+"Not now" (the main button when under half was right). The card never shows the score. It is a second `MS` / `G` object (`fix: true`, `parent`), so the real one cannot change.
 
 - At most 3 questions at A1 and A2, 4 from B1, 2 when the score is under 50%. Two tries each; the second try has help (one
   wrong option fewer, the first word or letter in place). Then the answer is shown and it goes on.
