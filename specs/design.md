@@ -28,10 +28,10 @@ screen is built from these pieces, not from new ones.
    no stock icons, no emoji standing in for a picture.
 6. **Type:** Plus Jakarta Sans (400 to 800). `h1` 30/800, `h2` 18/700, `.sub` 15 muted, `.label` 13/700 uppercase.
    Nothing a kid reads under 13 px (`.label`, the week dots, the tab labels and the shop's small labels were raised to 13 on
-   2026-11-01; on a phone under 660 px tall the mission's part names hide and only the colored bars stay). Hebrew text
+   2026-11-01; a mission in play has one `.exbar`, the part names are only on the home card). Hebrew text
    (parents' area, hints, the kids' Hebrew help) uses the system font, `direction:rtl` (`.mhe`, `.khe`, `PHE` / `T()`).
-7. **Chips and status:** `.chip` with `.purple`, `.teal`, `.orange`, `.red`. Right/wrong: teal and `--danger`, the same as
-   the games.
+7. **Chips and status:** `.chip` with `.purple`, `.teal`, `.orange`, `.red`. Right/wrong on an option: teal and `--danger`, always
+   with a check or a cross. The answer sheet (`.gdock.fbk`) is green or warm peach, never red (`specs/exercise-feel.md`).
 8. **Background:** the body gradient with the four `.blob`s. A screen does not set its own page background (except the
    full-screen play frames and the worlds, which use the world's colors, the Nest's play sky, `nkSkyOn`, and the Nest's
    living home, `.nkh` in `docs/nest/home.js`: a full-screen clay scene with its own sky by the clock, hills and tree; its

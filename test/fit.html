@@ -25,7 +25,8 @@ async function ready(f){
 async function audit(f){
   const w = f.contentWindow, d = w.document, ev = s => w.eval(s);
   ev("sayWord = function(){}; speechStop = function(){}; HTMLMediaElement.prototype.play = function(){ return Promise.resolve(); }; if (window.speechSynthesis) speechSynthesis.speak = function(){}; navigator.vibrate = function(){ return true; };");
-  const m = () => { const st = d.querySelector('.gstage'); return { page: d.scrollingElement.scrollHeight - w.innerHeight, stage: st ? st.scrollHeight - st.clientHeight : 0 }; };
+  const top = q => { const el = d.querySelector(q); return el ? Math.round(el.getBoundingClientRect().top) : null; };
+  const m = () => { const st = d.querySelector('.gstage'), last = [...d.querySelectorAll('.gstage .opt, .gstage .tok:not(.used)')].pop(), dock = d.querySelector('.gdock.fbk'); return { next: top('#gnext'), first: top('.gstage .opt, .gstage .slots, .gstage .sentence'), hid: !!(dock && last && last.getBoundingClientRect().bottom > dock.getBoundingClientRect().top + 14), page: d.scrollingElement.scrollHeight - w.innerHeight, stage: st ? st.scrollHeight - st.clientHeight : 0 }; };
   const rows = [];
   // ?levels=b1,c1 measures only those levels.
   const only = new URLSearchParams(location.search).get('levels');
@@ -46,6 +47,14 @@ async function audit(f){
         else if (t === 'hook') ev('MS.guess = 0; msRender()');
         else if (t === 'learn') ev('MS.sub.pred = 0; msRender()');
         rows.push({ key: t + (k ? ':' + k : ''), id: id + '#' + si, a, b: m() });
+      }
+      // The redo (specs/exercise-feel.md): every question of the mission that can come back, and its second try, which has help.
+      const nf = ev("(() => { const R = MS, L = msFixList(R.S, msQuestions(R.m).map(() => false), {}, 99); MS = Object.assign({}, R, { fix: true, parent: R, list: L.length, marks: [], S: L.concat([{ t: 'finish', part: 4 }]), si: 0, res: [], sub: {} }); return L.length; })()");
+      for (let si = 0; si < nf; si++) for (const again of [false, true]) {
+        ev(`MS.si = ${si}; MS.sub = {}; MS.drawn = -1; ${again ? 'Object.assign(MS.S[MS.si], { again: true, it: msFixAgain(MS.S[MS.si].it) }); ' : 'MS.S[MS.si].again = true; '}msRender()`);
+        const a = m(), k = ev('MS.S[MS.si].it.k');
+        ev('msDone(false)');
+        rows.push({ key: 'redo:' + k, id: id + ' redo ' + si, a, b: m() });
       }
     }
   }
@@ -80,8 +89,9 @@ function kbdReport(){
 function report(size, rows){
   const by = {};
   rows.forEach(r => { const b = by[r.key] || (by[r.key] = { n: 0, a: 0, b: 0, max: 0 }); b.n++; if (r.a.stage > 1) b.a++; if (r.b.stage > 1) b.b++; b.max = Math.max(b.max, r.a.stage); });
-  const page = rows.filter(r => r.a.page > 0 || r.b.page > 0);
-  return `${size}: ${rows.length} screens · page scrolls on ${page.length}${page.length ? ' (' + page.slice(0, 5).map(r => r.id).join(', ') + ')' : ''} · the question area scrolls on ${rows.filter(r => r.a.stage > 1).length} before answering, ${rows.filter(r => r.b.stage > 1).length} after\n`
+  const page = rows.filter(r => r.a.page > 0 || r.b.page > 0), q = rows.filter(r => /^(q:|redo)/.test(r.key));
+  const moved = q.filter(r => r.a.next !== r.b.next || (r.key !== 'q:gaps' && r.a.first !== r.b.first)), hid = q.filter(r => r.b.hid);
+  return `${size}: ${rows.length} screens · page scrolls on ${page.length}${page.length ? ' (' + page.slice(0, 5).map(r => r.id).join(', ') + ')' : ''} · the question area scrolls on ${rows.filter(r => r.a.stage > 1).length} before answering, ${rows.filter(r => r.b.stage > 1).length} after\n  Next or the first answer moves on ${moved.length} of ${q.length} answers${moved.length ? ' (' + moved.slice(0, 8).map(r => r.key + ' ' + r.id).join(', ') + ')' : ''} · the sheet reaches the last answer on ${hid.length}\n`
     + Object.entries(by).filter(([, v]) => v.a || v.b).map(([k, v]) => `  ${k}: ${v.a} of ${v.n} before (up to ${v.max}px), ${v.b} after`).join('\n');
 }
 (async () => {

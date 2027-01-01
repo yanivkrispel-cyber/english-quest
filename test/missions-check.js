@@ -21,8 +21,8 @@ const VOICES = /^(af|am|bf|bm)_[a-z]+$/;
 function appCount() {
   const html = fs.readFileSync(path.join(ROOT, 'src/Index.html'), 'utf8').split('\r\n').join('\n');
   const grab = name => { const i = html.indexOf('function ' + name + '('); if (i < 0) throw new Error(name + ' not found in Index.html'); return html.slice(i, html.indexOf('\n}\n', i) + 2); };
-  return new vm.Script(grab('msQuestions') + grab('msCount') + grab('msWriteCheck') + grab('msWriteText') + grab('msSayText') +
-    '; ({ msQuestions, msCount, msWriteCheck, msWriteText, msSayText })').runInNewContext({});
+  return new vm.Script(grab('msQuestions') + grab('msCount') + grab('msWriteCheck') + grab('msWriteText') + grab('msSayText') + grab('msScreens') + grab('msGapItem') + grab('msFixItem') + grab('msFixAgain') + grab('msFixList') + grab('msSaySheet') + html.match(/^const msFill = .*$/m)[0] +
+    '; ({ msQuestions, msCount, msWriteCheck, msWriteText, msSayText, msScreens, msFixAgain, msFixList, msSaySheet })').runInNewContext({});
 }
 
 // The catalog topic of a mission id (<level><section><nn>, nn = the topic's place in CATALOG): { t, u } or undefined.
@@ -142,6 +142,15 @@ function check() {
         m._readWords = n;
       }
       const qs = count.msQuestions(m), n = count.msCount(m);
+      // The redo (specs/exercise-feel.md): every question answered wrong comes back in a shape the app can play, with a right
+      // answer among its choices, and so does its second try. Writing and the word detective never come back.
+      const back = count.msFixList(count.msScreens(m), qs.map(() => false), {}, 99), never = qs.filter(q => q[0].k === 'write' || q[0].k === 'find').length;
+      if (back.length !== qs.length - never) err(m.id + ': the redo brings back ' + back.length + ' of ' + (qs.length - never));
+      back.forEach(x => [x.it, count.msFixAgain(x.it)].forEach((it, j) => {
+        const bad = it.k === 'mc' || it.k === 'hear' ? !(it.o.length >= 2 && it.o[it.a] && new Set(it.o).size === it.o.length && (!j || it.o[it.a] === x.it.o[x.it.a])) : false;
+        if (bad) err(m.id + ' question ' + (x.qn + 1) + ': the redo has no right choice');
+        if (it.k === 'mc' && !it.ask && x.it !== qs[x.qn][0] && !/_{3}/.test(it.q)) err(m.id + ' question ' + (x.qn + 1) + ': the redo lost its gap');
+      }));
       questions += n;
       if (n < 8 || n > 18) err(n + ' questions (8-18)');
       const items = [];

@@ -45,6 +45,9 @@ notifications, and reward points.
   keywords) or with sentence tiles, with a Hebrew hint on request; every answer moves on. A bonus only (XP and coins),
   kept as text in the Chats tab; parents see how many talks were aloud and one sentence. Content: `docs/talk/<level>.js`.
 - Streak, weekly ring, average score, rewards ladder, word of the day.
+- **Exercise feel** (spec: `specs/exercise-feel.md`): after every answer in missions and solo games a sheet with Chacho, the right
+  answer and the reason; one progress bar; a line for 3, 5 and 10 in a row; and "Fix your mistakes" at the end, which never
+  changes the score.
 - **Mini-games in the app** (about 2 minutes, 5 items a round, at the kid's level; the score saves by
   itself): *Match it* (word ↔ picture at A1, word ↔ definition above), *Hear it* (the phone reads a
   word or sentence aloud), *Build it* (tap the words into a sentence), *Spot it* (tap the wrong word).

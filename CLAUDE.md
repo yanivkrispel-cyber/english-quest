@@ -119,7 +119,11 @@ first. Tablets get the phone layout scaled (`tabletFit`); never add width breakp
   text gets the height that is left on a new screen (`fitText`). After a layout or content change, open
   `http://localhost:8787/test/fit.html` (dev server): "page scrolls on" must stay 0. Talk & Tap is in the frame too; Tug of
   War has its own fixed screen. Answer sounds: `buzz(ok)` vibrates and calls `chime(ok)` (Web Audio, no files); the speaker
-  button in the game header (`soundBtn()`) mutes them (`eq_sound` in local storage).
+  button in the game header (`soundBtn()`) mutes them, vibration and every sound that starts by itself (`eq_sound` in local storage).
+- **The answer moment is one sheet** (`fbSheet`, `specs/exercise-feel.md`): missions, solo games and the gate go through it, never
+  red, never a sad character. Duels, the boss and the level test use `answeredPlain` (answer time is scored): do not move them to
+  the sheet. "Fix your mistakes" is a second `MS` / `G` object (`fix: true`, `parent`) after the result was sent: code that
+  saves or counts must skip it, and a new question kind needs a shape in `msFixItem` (missions-check runs it on every mission).
 - Phones run the service worker's copy of the app first: after a deploy, check the new version on the second
   open (or tap the update bar).
 - **A pet picture is an inline SVG now** (`petArt`, the Wordrobe): CSS written for `img` inside a container (`.side img`)
@@ -301,6 +305,9 @@ rules 3 and 4). 48 clay icons from Gemini (`tools/ui_icons.py`, `tools/ui-icons.
 in `docs/icons/<phosphor name>.webp`; `clayIcons()` swaps them in for Phosphor icons in tiles, chips, the tab bar and the Nest
 buttons (a MutationObserver, so templates keep calling `icon()`). A new object icon: add a row to ui-icons.json, make the sheet,
 `python tools/ui_icons.py cut <sheet> <jpg>`, then `build` (writes `CLAY_ICONS`), and raise `ICONS_V` when a picture changes.
+Exercise feel (2027-01-01, the owner: "תעשה התאמות לתרגילים לפי ההמלצות של דואלינגו", spec `specs/exercise-feel.md`): the answer
+sheet with Chacho, one smooth progress bar, 3/5/10 in a row, "Fix your mistakes" after the result is sent, a full mute, and
+Chacho reading the right sentence after an answer at A1 and A2 (864 new recordings, `SAY_V` 5). No server change.
 The journey map (2026-10-29) is clay too: each world's six clay scenery pieces (`WORLD_ART`, `docs/icons/j-<level>-<name>.webp`,
 sheets `j-*` in ui-icons.json) fill the road's bays and bounce when tapped, the road is a clay path, stations are clay stones,
 and the gate is a clay castle (`j-gate-*`: shut, open with a glow, the summit's crown). The world strip shows each world's piece.

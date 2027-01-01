@@ -9,7 +9,7 @@ iframe{border:0;transform-origin:0 0}
 b{display:block;margin:4px 0}
 pre{white-space:pre-wrap;margin:12px 0 0}
 </style>
-<!-- The app on tablets (served by test/dev-server.js: http://localhost:8787/test/tablet.html?screen=today|journey|play|game|mission|parent|parent-signin|parent-name|parent-family|parent-locked|parent-again|admin-signin|picker|signin|parent-he|nest-switch|nest-gate|nest-sleepy|nest|nest-meet|nest-phrase|nest-find|nest-move|nest-say|nest-done|nest-all|nest-living|nest-living-night|nest-living-many|nest-living-pet|gate|gate-type|talk-recast[&phones]).
+<!-- The app on tablets (served by test/dev-server.js: http://localhost:8787/test/tablet.html?screen=today|journey|play|game|mission|answer|answer-wrong|redo|parent|parent-signin|parent-name|parent-family|parent-locked|parent-again|admin-signin|picker|signin|parent-he|nest-switch|nest-gate|nest-sleepy|nest|nest-meet|nest-phrase|nest-find|nest-move|nest-say|nest-done|nest-all|nest-living|nest-living-night|nest-living-many|nest-living-pet|gate|gate-type|talk-recast[&phones]).
      Each frame is the page size the tablet script picks, scaled to the real screen and drawn at 0.42. -->
 <div class="row" id="row"></div>
 <pre id="out">Loading…</pre>
@@ -106,6 +106,13 @@ async function show(f){
       ev("chatAnswer('banana yes', 'voice')");
     }
     if (screen === 'mission') { await ev("loadMissions(MS_FILES['a2'])"); await ev("previewMission('a2g01', '')"); ev("MS.si = Math.min(4, MS.S.length - 1); MS.sub = {}; MS.guess = null; MS.drawn = -1; msRender()"); }
+    // The answer sheet and the redo card (specs/exercise-feel.md); &id= another mission, &k= another kind of question.
+    if (/^(answer|answer-wrong|redo)$/.test(screen)) {
+      const Q = new URLSearchParams(location.search), id = Q.get('id') || 'a2g01', k = Q.get('k') || 'mc';
+      await ev("loadMissions(MS_FILES['a2'])"); await ev(`loadMissions('${id.slice(0, 2)}')`); await ev(`previewMission('${id}', '')`);
+      if (screen === 'redo') ev("MS.res = msQuestions(MS.m).map((q, i) => i % 5 !== 1); MS.si = MS.S.length - 1; MS.sub = {}; msRender()");
+      else ev(`MS.si = MS.S.findIndex(s => s.t === 'q' && s.it.k === '${k}'); MS.sub = {}; MS.drawn = -1; msRender(); msDone(${screen === 'answer'}, { pick: ${screen === 'answer' ? 'MS.sub.right' : 'MS.sub.right ? 0 : 1'}, typed: 'x' })`);
+    }
     // The Writer's Desk (specs/missions.md): write = the task (&id=a1w01, a frame; b1w02, a text box), write-check = the
     // checklist after a first try that misses some, write-done = Chacho's version, write-kbd = typing with the keyboard
     // open (the frame shrinks to 55%), say = Say it again after two readings, me-writing / parent-writing = the pieces

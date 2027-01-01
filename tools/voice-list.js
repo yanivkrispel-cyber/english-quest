@@ -60,6 +60,8 @@ function main(){
     walk(m);
     // Say it again (specs/missions.md): the sentence she reads twice, with Listen first.
     const again = count.msSayText(m); if (again) add(again, null, lv);
+    // The answer sheet (specs/exercise-feel.md): at A1 and A2 Chacho says the right sentence after an answer.
+    if (lv === 'a1' || lv === 'a2') count.msQuestions(m).forEach(([it]) => { const s = count.msSaySheet(it); if (s[1] && !/[\u2192(_]/.test(s[0])) add(String(s[0]).replace(/["“”]/g, ''), null, lv); });
     if (m.story) m.story.chunks.forEach(c => add(c.text.split(/\s+/).join(' '), 'story', lv));
   }));
   say.forEach(v => out.push(v));

@@ -126,6 +126,9 @@ same).
 Missed questions come back as a "Mission review" round on the home screen (`apiGameResult` with game `review`, game XP
 and the daily cap). "Something wrong here?" under an explanation sends `apiFlag` (tab `Flags`).
 
+The result is sent before "Fix your mistakes" opens, and the saved mission is deleted only after the server answered
+(`specs/exercise-feel.md`).
+
 ## Content and audio
 
 The first week: for every level the first three grammar and listening topics, the first two vocabulary topics and the first

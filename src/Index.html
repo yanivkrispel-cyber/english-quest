@@ -687,10 +687,6 @@ body.splashing #app{opacity:0}
 .splash.still *{animation:none!important}
 .splash.still img{opacity:1}
 /* Today's Mission (specs/missions.md) */
-.mparts{display:flex;gap:5px}
-.mparts span{flex:1;padding-top:6px;border-top:6px solid rgba(255,255,255,.7);font-size:13px;font-weight:800;text-align:center;color:var(--muted);border-radius:3px;white-space:nowrap}
-.mparts span.on{border-top-color:var(--primary);color:var(--ink)}
-.mparts span.done{border-top-color:#34d399}
 .mcard{padding:18px 16px;display:flex;flex-direction:column;gap:12px}
 .mq{font-size:18px}
 .opts.three{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -757,7 +753,7 @@ html.kbd:has(.gplay),html.kbd:has(.gplay) body{height:100%;overflow:hidden;overs
 html.kbd:has(.gplay) #app{height:var(--vvh,100dvh);padding:calc(6px + env(safe-area-inset-top)) 16px 8px;display:flex;flex-direction:column}
 html.kbd .gscreen.gplay{flex:1;min-height:0;gap:8px}
 html.kbd .gplay .gstage{flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;margin:0 -16px -8px;padding:2px 16px 12px}
-html.kbd .gplay .mparts,html.kbd .gplay .gdock .react,html.kbd .gplay .gdock #explain{display:none}
+html.kbd .gplay .exbar,html.kbd .gplay .gdock .react,html.kbd .gplay .gdock #explain{display:none}
 html.kbd .gplay .gtop .sub,html.kbd .gplay .gstage>.qprompt,html.kbd .mwrite>.qprompt,html.kbd .mwrite>.sub{display:none}
 html.kbd .mwrite>.qbig{font-size:15px!important}
 html.kbd .gplay .qcard{padding:10px 12px}
@@ -1624,7 +1620,6 @@ html:has(.tabbar) .netbar:not(.upd){bottom:calc(88px + env(safe-area-inset-botto
   .gplay .gstage{gap:10px}
   .gplay .mword{padding:9px 12px}
   .gplay .mword img{width:38px;height:38px}
-  .mparts span{font-size:0;padding-top:0}
 }
 /* ---------- Clay controls (owner, 2026-10-29: "ג", the clay look of the pets for every button, card and tile; specs/design.md rule 3) ----------
    One material for everything you tap: a soft matte puff lit from above (--clay-up), shaded below (--clay-down), with a soft drop
@@ -1753,6 +1748,88 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{outline-offset:1
 .tour .tdots i.on{width:22px;background:var(--primary)}
 .tour .btns{display:flex;gap:10px;width:100%}
 .tour .btns .btn{flex:1}
+/* ---------- Exercise feel (specs/exercise-feel.md) ----------
+   The answer sheet: the dock turns into it (.gdock.fbk, .ok or .try). The slot stays in flow, so Next lands where Check was. */
+:root{--fb-ok:linear-gradient(180deg,#d1fae5,#a7f3d0);--fb-try:linear-gradient(180deg,#fff7ed,#fed7aa);--fb-ans:#065f46}
+.gdock.fbk{position:relative;z-index:2;gap:10px;padding-top:12px;--fb:var(--fb-ok);--fb-v:#04412a}
+.gdock.fbk.try{--fb:var(--fb-try);--fb-v:#7c2d12}
+.gdock.fbk::before{content:'';position:absolute;z-index:-1;left:calc(50% - 50vw);width:100vw;top:0;bottom:calc(-12px - env(safe-area-inset-bottom));border-radius:28px 28px 0 0;
+  background:var(--fb);box-shadow:0 -14px 30px -18px rgba(60,58,105,.5),inset 0 7px 12px rgba(255,255,255,.85);animation:fbrise .24s cubic-bezier(.2,.85,.3,1) both}
+.fbrow{display:grid;grid-template-columns:76px minmax(0,1fr);gap:12px;align-items:start;animation:fbtext .24s .05s ease both}
+.fbcoco{width:88px;height:88px;margin:-26px 0 0 -8px;object-fit:contain;filter:drop-shadow(0 8px 8px rgba(38,40,80,.22));animation:fbpop .34s .14s var(--clay-spring) both}
+.fbbody{max-height:min(34vh,230px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;color:var(--ink);font-size:15px;line-height:1.4;font-weight:600;text-align:left}
+.fbbody::-webkit-scrollbar{display:none}
+.fbbody.more{-webkit-mask-image:linear-gradient(#000 calc(100% - 26px),transparent);mask-image:linear-gradient(#000 calc(100% - 26px),transparent)}
+.fbhead{display:flex;align-items:center;gap:8px;min-height:32px}
+.fbhead .bubble{flex:1;min-width:0;margin:0;padding:0;border:0;background:none;font-size:18px;font-weight:800;line-height:1.25;color:var(--fb-v);display:flex;gap:7px;align-items:flex-start}
+.fbhead .bubble::before{display:none}
+.fbhead .bubble>i{font-size:21px;line-height:1.1;flex:none}
+.fbhead .khe{color:var(--fb-v);text-align:left}
+.fbhead .btn-sm{height:32px;padding:0 12px;font-size:14px;flex:none;position:relative}
+.fbhead .saybtn{width:34px;height:34px;margin:0;font-size:15px;position:relative}
+.fbhead .btn-sm::after,.fbhead .saybtn::after,.fbflag::after{content:'';position:absolute;inset:-6px -5px}
+.fbflag{position:relative;flex:none;width:34px;height:32px;border:0;background:none;color:var(--fb-v);font-size:17px;display:grid;place-items:center;cursor:pointer;padding:0}
+.fbflag[disabled]{opacity:.5}
+.fbans{font-size:17px;font-weight:800;color:var(--fb-ans);line-height:1.35}
+.fbwhy b{color:var(--fb-ans)}
+.fbbody .answer-box{max-height:none;margin-top:8px}
+@keyframes fbrise{from{clip-path:inset(100% -20px 0 -20px)}to{clip-path:inset(-40px -20px 0 -20px)}}
+@keyframes fbtext{from{opacity:0;translate:0 10px}}
+@keyframes fbpop{from{scale:.6;translate:0 14px;opacity:0}}
+/* A row of right answers: the pet joins on the right, light crosses the bar. */
+.fbpet{width:72px;height:72px;margin:-26px 0 0 -4px;animation:fbpop .34s .26s var(--clay-spring) both}
+.fbk.combo .fbrow{grid-template-columns:76px minmax(0,1fr) 64px}
+.fbk.combo .fbflag{display:none}
+/* From B1 up: a smaller Chacho who stands still. */
+.fbk.calm .fbrow{grid-template-columns:52px minmax(0,1fr)}
+.fbk.calm .fbcoco{width:62px;height:62px;margin-top:-16px;animation:none}
+/* Right and wrong are not only a color. */
+.opt{position:relative}
+.omk{position:absolute;top:-7px;right:-4px;width:24px;height:24px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:14px;color:#047857;box-shadow:0 3px 6px -2px rgba(38,40,80,.4)}
+.opt.no .omk{color:#be123c}
+.tok.wrongpick{border:2px dashed #be123c}
+.mgaps .g.no{outline:1.5px solid rgba(190,18,60,.55)}
+/* Progress: one bar for a mission and a solo round; the redo has a piece for each question. */
+.exbar{position:relative;flex:none;height:12px;border-radius:99px;overflow:hidden;background:rgba(255,255,255,.7);box-shadow:inset 0 2px 4px rgba(60,58,105,.22),inset 0 -1px 1px rgba(255,255,255,.9)}
+.exbar i{display:block;height:100%;min-width:18px;border-radius:99px;background:linear-gradient(90deg,#34d399,var(--teal));transition:width .42s cubic-bezier(.2,.8,.3,1);
+  box-shadow:inset 0 3px 4px rgba(255,255,255,.55),inset 0 -3px 4px rgba(0,90,60,.22)}
+.exbar.combo::after{content:'';position:absolute;inset:0;translate:100% 0;background:linear-gradient(100deg,transparent 35%,rgba(255,255,255,.85) 50%,transparent 65%);animation:exsweep .7s .2s ease-out both}
+@keyframes exsweep{from{translate:-100% 0}to{translate:100% 0}}
+.gprog.fix i{height:12px}
+.gprog.fix i.on{background:var(--orange)}
+/* The card that offers the redo, and its line on the finish screen. */
+.fxcard{margin:auto 0;display:grid;justify-items:center;text-align:center;gap:10px;padding:22px 20px}
+.fxcard img{width:150px;height:150px;object-fit:contain;filter:drop-shadow(0 14px 14px rgba(38,40,80,.22));animation:fbpop .4s var(--clay-spring) both}
+.fxcard h2{font-size:22px;font-weight:800}
+.fxcard .sub{margin:0}
+.fxcard .saved,.fxpill{color:var(--fb-ans);font-size:14px}
+.fxpill{padding:5px 16px 5px 8px}
+.fxpill img{width:38px;height:38px;object-fit:contain}
+.ms-star.pop{animation:starpop .42s var(--clay-spring) both}
+@keyframes starpop{from{scale:.3;rotate:-25deg;opacity:0}}
+@media (orientation:portrait),(min-height:501px){
+  .gplay .gstage.enter{animation:qnext .24s cubic-bezier(.2,.8,.3,1) both}
+}
+@keyframes qnext{from{translate:28px 0;opacity:.2}}
+@media (min-height:761px){
+  .gdock .gpet{width:104px;height:104px}
+  .gplay .gstage>.qcard:not(.mwrite){min-height:148px;align-content:center;padding:22px 18px}
+  .gplay .gstage>.qcard .mq{font-size:23px}
+  .gplay .gstage .opt{min-height:62px;font-size:17px}
+}
+@media (max-height:760px){
+  .fbrow{grid-template-columns:60px minmax(0,1fr);gap:10px}
+  .fbcoco{width:72px;height:72px;margin-top:-24px}
+  .fbk.combo .fbrow{grid-template-columns:60px minmax(0,1fr) 52px}
+  .fbpet{width:58px;height:58px}
+  .fxcard img{width:120px;height:120px}
+}
+@media (max-height:660px){
+  .gdock.fbk{padding-top:10px;gap:8px}
+  .fbbody{max-height:30vh}
+  .fbhead .bubble{font-size:17px}
+  .fbans{font-size:16px}
+}
 /* Reduced motion: nothing loops, nothing slides (the background blobs included). */
 @media (prefers-reduced-motion:reduce){
   .blob{animation:none}
@@ -1814,7 +1891,7 @@ const store = {
 // The server is /api on this site (Cloudflare, specs/cloudflare.md). The old GitHub Pages address still calls Apps Script,
 // which passes the call on (src/Relay.js).
 // This copy of the app; the server can ask an older one to update (Settings.MinApp, src/Code.js doPost).
-const APP_V = '2026.11.02';
+const APP_V = '2027.01.01';
 const API_URL = /github.io$/.test(location.hostname) ? 'https:' + '/' + '/script.google.com/macros/s/AKfycbzN95JPrZcVFtwOc5yYpZLEh5fhySlDWHim1wAF_-3kdQpij1s6g4-ixld8NgK27HNI3w/exec' : '/api';
 // Every server call has a time limit (a stuck call never leaves a spinner turning), calls that only read
 // get one quiet second try, and errors from Google itself (not the app's own checks, like "Wrong PIN") read
@@ -2023,6 +2100,22 @@ const KHE = {
   'Spell the word': 'אייתו את המילה',
   'Before we start': 'לפני שמתחילים: נחשו! אין כאן תשובה לא נכונה',
   'Guess first': 'קודם מנחשים',
+  'Which one is right?': 'מה נכון?',
+  'Which word is right?': 'איזו מילה נכונה?',
+  'Not yet. Look:': 'עוד לא. הסתכלו:',
+  'Not quite. Look:': 'עוד לא. הסתכלו:',
+  '3 in a row!': '3 ברצף! איזה ריכוז!',
+  '5 in a row!': '5 ברצף! קראתם בתשומת לב!',
+  '10 in a row!': '10 ברצף! עבודה נהדרת!',
+  'You kept going!': 'המשכתם ולא ויתרתם!',
+  'Let\'s fix these together!': 'בואו נתקן ביחד!',
+  'Let\'s fix this one together!': 'בואו נתקן ביחד!',
+  'Fixed!': 'תיקנתם!',
+  'Not yet. You get one more try.': 'עוד לא. יהיה לכם עוד ניסיון.',
+  'Good try. Here is the answer.': 'ניסיון טוב. זו התשובה:',
+  'Tap the flag again to tell us something is wrong.': 'הקישו שוב על הדגל כדי לספר לנו שמשהו לא נכון.',
+  'One moment. We are saving your mission.': 'רגע אחד. אנחנו שומרים את המשימה שלכם.',
+  'Thanks! We will check it.': 'תודה! נבדוק את זה.',
   'Key words before you listen': 'מילים חשובות לפני ההאזנה',
   'Before you read': 'לפני הקריאה',
   'Your new words': 'המילים החדשות שלכם',
@@ -2108,6 +2201,8 @@ const KHE = {
   'I didn\'t catch that. Try again, or tap the words!': 'לא שמעתי טוב. נסו שוב, או הקישו על המילים!'
 };
 const KHE_RX = [
+  [/^Your score stays /, 'הציון שלכם נשאר. זה רק תרגול.'],
+  [/^You fixed /, 'תיקנתם! כל הכבוד!'],
   [/ invites you to /, 'מזמינים אתכם לשחק!'],
   [/ challenged you$/, 'קיבלתם אתגר!'],
   [/^Duo streak request sent to /, 'הבקשה לרצף זוגי נשלחה'],
@@ -4016,6 +4111,7 @@ async function startGame(game){
     sc: !!(dash.upgrades && dash.upgrades.second), retry: -1, half: new Set() };
   if (!G.items.length) { G = null; toast('Save a few words first', true); return renderDash(); }
   window.scrollTo(0, 0);
+  fbPreload();
   renderItem();
 }
 
@@ -4034,33 +4130,45 @@ function holdSlots(){
   s.innerHTML = kept;
 }
 // A short buzz on Android phones (iPhones ignore it): one for right, two for wrong. And the soft answer sound.
-function buzz(ok){
-  try { if (navigator.vibrate) navigator.vibrate(ok ? 18 : [30, 60, 30]); } catch(e){}
-  chime(ok);
+// step (missions and solo games): how many answers are right so far; the right sound climbs with it and never falls.
+function buzz(ok, step){
+  try { if (soundOn() && navigator.vibrate) navigator.vibrate(ok ? 18 : step == null ? [30, 60, 30] : 30); } catch(e){}
+  chime(ok, step);
 }
 // Answer sounds, made in code (no files): two soft rising notes for right, a soft low note for wrong.
 // The speaker button in the game header turns them off; the choice stays on the phone.
 let audioCtx = null;
 const soundOn = () => store.get('eq_sound') !== 'off';
-function chime(ok){
+// Notes as [frequency, start, length, volume, wave, glide to], in seconds.
+function notes(list){
   if (!soundOn()) return;
   try {
     audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-    if (audioCtx.state === 'suspended') audioCtx.resume();
+    if (audioCtx.state !== 'running') audioCtx.resume();
     const t0 = audioCtx.currentTime + .01;
-    const note = (f, at, len, vol, type) => {
+    list.forEach(([f, at, len, vol, type, to]) => {
       const o = audioCtx.createOscillator(), g = audioCtx.createGain();
-      o.type = type; o.frequency.value = f;
+      o.type = type || 'sine'; o.frequency.setValueAtTime(f, t0 + at);
+      if (to) o.frequency.exponentialRampToValueAtTime(to, t0 + at + len);
       g.gain.setValueAtTime(0, t0 + at);
-      g.gain.linearRampToValueAtTime(vol, t0 + at + .015);
+      g.gain.linearRampToValueAtTime(vol, t0 + at + Math.min(.015, len / 3));
       g.gain.exponentialRampToValueAtTime(.0005, t0 + at + len);
       o.connect(g); g.connect(audioCtx.destination);
       o.start(t0 + at); o.stop(t0 + at + len + .02);
-    };
-    if (ok) { note(784, 0, .22, .07, 'sine'); note(1175, .09, .32, .06, 'sine'); }
-    else { note(247, 0, .3, .07, 'triangle'); note(220, .12, .34, .05, 'triangle'); }
+    });
   } catch(e){}
 }
+const CHIME_UP = [784, 880, 988, 1175, 1319];
+function chime(ok, step){
+  if (step === 'fix') return notes([[659, 0, .16, .055], [784, .08, .16, .055], [1047, .16, .34, .06]]);
+  if (step != null) {
+    const f = CHIME_UP[Math.max(0, Math.min(step, 5) - 1)];
+    return notes(ok ? [[f, 0, .2, .065], [f * 1.5, .09, .3, .055]] : [[349, 0, .28, .055, 'triangle']]);
+  }
+  notes(ok ? [[784, 0, .22, .07], [1175, .09, .32, .06]] : [[247, 0, .3, .07, 'triangle'], [220, .12, .34, .05, 'triangle']]);
+}
+// A word or a letter put in its place.
+function tick(){ notes([[520, 0, .045, .022, 'triangle', 420]]); }
 const soundBtn = () => `<button class="btn btn-glass icon-btn gsnd" data-snd="1" title="${soundOn() ? 'Sound on' : 'Sound off'}" aria-label="Sound">${icon(soundOn() ? 'speaker-high' : 'speaker-slash')}</button>`;
 document.addEventListener('click', e => {
   const b = e.target.closest && e.target.closest('[data-snd]');
@@ -4103,17 +4211,22 @@ function renderItem(){
     body = `<div class="glass qcard"><div class="qprompt">This word is wrong. Type the right word!</div>
       <div class="sentence">${it.tokens.map((t, k) => `<button class="tok${k === it.wrong ? ' wrongpick' : ''}" data-k="${k}" tabindex="-1">${esc(t)}</button>`).join('')}</div>
       <input class="mtype mt-s" id="gtype" type="text" enterkeyhint="go" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="The right word"></div>`;
+  } else if (it.pick) {
+    // A wrong word that comes back in the redo: the same sentence with a gap, the wrong word or its fix.
+    body = `<div class="glass qcard">${qPrompt('Which word is right?')}<div class="qbig mq">${it.tokens.map((t, k) => k === it.wrong ? esc(it.raw).replace(/\*.*?\*/, '<span class="gap"></span>') : esc(t)).join(' ')}</div></div>
+      <div class="opts">${it.options.map(o => `<button class="opt" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div>`;
   } else {
     body = `<div class="glass qcard">${qPrompt('One word is wrong. Tap it!')}
       <div class="sentence">${it.tokens.map((t, k) => `<button class="tok" data-k="${k}">${esc(t)}</button>`).join('')}</div></div>`;
   }
-  const hint = { match: 'Hmm… which one is it?', listen: 'Listen carefully!', build: 'Let\'s build it together!', spot: 'Can you find it?', type: 'Type it in!' }[game];
+  const solo = !G.duel && !G.place && !G.gate, mute = game === 'listen' && solo && !soundOn();
+  const hint = { match: 'Hmm… which one is it?', listen: mute ? 'Tap the speaker to listen.' : 'Listen carefully!', build: 'Let\'s build it together!', spot: 'Can you find it?', type: 'Type it in!' }[game];
   app.innerHTML = `<div class="gscreen gplay" id="gs">
     <div class="gtop"><button class="btn btn-glass icon-btn" id="gquit" title="Stop">${icon('x')}</button>
       <div style="flex:1;min-width:0"><h2>${G.duel ? G.duel.title : G.place ? (G.place.form === 'A' ? 'Level test' : 'Progress check') : G.gate ? 'Gate challenge' : info.name}</h2><div class="sub" style="font-size:13px;margin:0">${G.duel
-        ? info.name + ' · level ' + esc(G.duel.label) : G.place ? info.name : G.gate ? info.name + ' · level ' + esc(dash.journey.gate.nextLabel) : G.game === 'mine' ? 'My words · ' + info.name : 'Level ' + esc(dash.girl.levelLabel)} · ${G.i + 1} of ${n}</div></div>
+        ? info.name + ' · level ' + esc(G.duel.label) : G.place ? info.name : G.gate ? info.name + ' · level ' + esc(dash.journey.gate.nextLabel) : G.fix ? 'Fixing together' : G.game === 'mine' ? 'My words · ' + info.name : 'Level ' + esc(dash.girl.levelLabel)} · ${G.fix ? (it.again ? 'one more try' : G.i + 1 + ' of ' + G.list) : G.i + 1 + ' of ' + n}</div></div>
       ${soundBtn()}${G.duel ? `<span class="chip" id="dtimer">${icon('timer')} ${duelClockText()}</span>` : `<span class="tile ${info.tile}">${icon(info.icon, 'duotone')}</span>`}</div>
-    ${G.duel ? duelRaceCard() : `<div class="gprog" id="gprog">${gameBars()}</div>`}
+    ${G.duel ? duelRaceCard() : G.fix ? `<div class="gprog fix" id="gprog">${fixBars(G)}</div>` : solo ? exBar(G.i / n, 'Round') : `<div class="gprog" id="gprog">${gameBars()}</div>`}
     <div class="gstage enter">${body}</div>
     <div class="gdock">
       <div class="react">${dash.pet ? petArt(dash.pet, 'thinking', 'gpet', { id: 'gpet' }) : ''}
@@ -4125,10 +4238,10 @@ function renderItem(){
     </div>
   </div>`;
   document.getElementById('gs').onclick = onGameClick;
-  if (game === 'build') holdSlots();
+  if (game === 'build') { holdSlots(); const b = it.first && app.querySelector('#bank .tok[data-k="0"]'); if (b) b.click(); }
   if (game === 'type') { const el = document.getElementById('gtype'); el.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); document.getElementById('check').click(); } }; }
   if (G.duel) duelAfterRender();
-  if (game === 'listen') setTimeout(() => sayIt(false), 300);
+  if (game === 'listen' && !mute) setTimeout(() => { if (G && G.items[G.i] === it && !G.locked) sayIt(false); }, 300);
 }
 
 function onGameClick(e){
@@ -4139,12 +4252,13 @@ function onGameClick(e){
   if (t.id === 'gquit') {
     // Leaving the gate challenge or a duel halfway takes a second tap; nothing is saved then.
     if ((G.gate || G.place || G.duel) && !(G.quitAt > Date.now() - 3000)) { G.quitAt = Date.now(); return toast(G.duel ? 'Tap again to leave the duel.' : 'Tap again to leave. This try won\'t count.'); }
+    if (G.fix) { const R = G.parent, f = G; G = null; speechStop(); return gameFinish(R, f); }
     const gate = G.gate;
     if (G.duel) stopDuel();
     G = null; speechStop();
     return gate ? renderMap() : renderDash();
   }
-  if (t.id === 'gnext-btn') { G.i++; return renderItem(); }
+  if (t.id === 'gnext-btn') { if (fbEarly()) return; speechStop(); G.i++; return renderItem(); }
   if (t.id === 'say') return sayIt(false);
   if (t.id === 'slow') return sayIt(true);
   if (G.locked) return;
@@ -4152,13 +4266,15 @@ function onGameClick(e){
   if (t.classList.contains('opt')) {
     const ok = t.dataset.v === it.answer;
     if (!ok && secondTry(it, t)) return;
-    app.querySelectorAll('.opt').forEach(b => { b.disabled = true; if (b.dataset.v === it.answer) b.classList.add('ok'); });
-    if (!ok) t.classList.add('no', 'shake');
-    if (it.game === 'listen') return answered(ok, `You heard: <b>${esc(it.say)}</b>`);
-    return answered(ok, it.kind === 'pic' ? `This is a <b>${esc(it.word)}</b>.` : `<b>${esc(it.word)}</b>: ${esc(it.def)}`);
+    app.querySelectorAll('.opt').forEach(b => { b.disabled = true; if (b.dataset.v === it.answer) { b.classList.add('ok'); b.insertAdjacentHTML('beforeend', optMark(true)); } });
+    if (!ok) { t.classList.add('no', 'shake'); t.insertAdjacentHTML('beforeend', optMark(false)); }
+    if (it.pick) return answered(ok, '', { ans: fixedSentence(it), why: esc(it.tip), say: fixedSentence(it), read: true });
+    if (it.game === 'listen') return answered(ok, `You heard: <b>${esc(it.say)}</b>`, { ans: ok ? '' : it.answer, why: `You heard: <b>${esc(it.say)}</b>`, say: it.say, quiet: true, read: true });
+    return answered(ok, it.kind === 'pic' ? `This is a <b>${esc(it.word)}</b>.` : `<b>${esc(it.word)}</b>: ${esc(it.def)}`, { ans: it.word, why: it.kind === 'pic' || ok ? '' : esc(it.def), say: it.word });
   }
   if (it.game === 'build' && t.classList.contains('tok')) {
     const k = Number(t.dataset.k);
+    if (soundOn()) tick();
     if (t.closest('#bank')) { G.built.push(k); t.classList.add('used'); }
     else { G.built.splice(G.built.indexOf(k), 1); app.querySelector('#bank .tok[data-k="' + k + '"]').classList.remove('used'); }
     document.getElementById('slots').innerHTML = G.built.map(x => `<button class="tok placed" data-k="${x}">${esc(it.words[x])}</button>`).join('');
@@ -4174,7 +4290,7 @@ function onGameClick(e){
     const w = app.querySelector('.sentence .tok[data-k="' + it.wrong + '"]');
     w.classList.remove('wrongpick'); w.classList.add('fixed');
     w.innerHTML = '<s>' + esc(it.tokens[it.wrong]) + '</s>' + esc(fixedWord(it));
-    return answered(ok, `<b>${esc(fixedSentence(it))}</b><br>${esc(it.tip)}`);
+    return answered(ok, `<b>${esc(fixedSentence(it))}</b><br>${esc(it.tip)}`, { ans: fixedSentence(it), why: esc(it.tip), say: fixedSentence(it), read: true });
   }
   if (t.id === 'check') {
     const ok = G.built.map(x => it.words[x]).join(' ') === it.sentence;
@@ -4184,7 +4300,7 @@ function onGameClick(e){
     if (!ok) sl.classList.add('shake');
     t.disabled = true;
     app.querySelectorAll('#gs .tok').forEach(b => { b.disabled = true; });
-    return answered(ok, `<b>${esc(it.sentence)}</b>`);
+    return answered(ok, `<b>${esc(it.sentence)}</b>`, { ans: it.sentence, why: '', say: it.sentence });
   }
   if (it.game === 'spot' && t.classList.contains('tok')) {
     const k = Number(t.dataset.k), ok = k === it.wrong;
@@ -4194,7 +4310,7 @@ function onGameClick(e){
     w.classList.add('fixed');
     w.innerHTML = '<s>' + esc(it.tokens[it.wrong]) + '</s>' + esc(fixedWord(it));
     if (!ok) t.classList.add('wrongpick', 'shake');
-    return answered(ok, `<b>${esc(fixedSentence(it))}</b><br>${esc(it.tip)}`);
+    return answered(ok, `<b>${esc(fixedSentence(it))}</b><br>${esc(it.tip)}`, { ans: fixedSentence(it), why: esc(it.tip), say: fixedSentence(it), read: true });
   }
 }
 
@@ -4210,7 +4326,7 @@ function secondTry(it, el){
     const wrong = [...app.querySelectorAll('.opt')].filter(b => !b.disabled && b.dataset.v !== it.answer);
     if (wrong.length > 1) { const k = wrong[Math.floor(Math.random() * wrong.length)]; k.disabled = true; k.classList.add('gone'); }
     say('Two left. Which one is it?');
-    if (it.game === 'listen') setTimeout(() => sayIt(true), 450);
+    if (it.game === 'listen' && soundOn()) setTimeout(() => sayIt(true), 450);
   } else if (it.game === 'spot') {
     el.disabled = true; el.classList.add('wrongpick', 'shake');
     const toks = [...app.querySelectorAll('.sentence .tok')], first = it.wrong < toks.length / 2;
@@ -4231,32 +4347,146 @@ function secondTry(it, el){
   return true;
 }
 
-// Right: quick praise and on to the next item. Wrong: show the answer and wait for "Next".
-function answered(ok, explain){
+// ---- The answer sheet (specs/exercise-feel.md): missions, the Mission review, solo games and the gate ----
+const calmMotion = () => !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+const FB_FACES = { ok: ['thumbs', 'happy', 'clap', 'cheer'], miss: ['thinking', 'point'], fixed: ['celebrate', 'cheer'], combo: { 3: 'cool', 5: 'dance', 10: 'fly' } };
+let fbLast = '', fbAt = 0, fbHold = 350, fbLoaded = false;
+// Chacho's faces load when the play starts, so the first answer already has one.
+function fbPreload(){
+  if (fbLoaded) return;
+  fbLoaded = true;
+  ['thumbs', 'happy', 'clap', 'cheer', 'thinking', 'point', 'celebrate', 'cool', 'dance', 'fly'].forEach(f => { new Image().src = cocoSrc(f); });
+}
+function fbFace(list){ return fbLast = pick(list.filter(x => x !== fbLast)); }
+const optMark = ok => `<span class="omk">${icon(ok ? 'check' : 'x')}</span>`;
+const sayHas = text => !!(text && SAY && SAY.keys.has(sayKey(String(text).replace(/\*/g, ''))));
+// How many answers in a row are right, up to question n. skip(k): a question that does not count either way.
+function streakAt(res, n, skip){
+  let c = 0;
+  for (let k = n - 1; k >= 0; k--) { if (skip && skip(k)) continue; if (res[k] !== true) break; c++; }
+  return c;
+}
+const comboHit = (before, after) => [10, 5, 3].find(x => before < x && after >= x) || 0;
+// The verdict and the face. o: combo, back (right after two misses), fix ('ok', 'again', 'last'), line (a ready line).
+function fbWords(ok, o){
+  const low = lowKid();
+  if (o.fix) return o.fix === 'ok' ? { line: 'Fixed!', face: fbFace(FB_FACES.fixed) }
+    : { line: o.fix === 'again' ? 'Not yet. You get one more try.' : 'Good try. Here is the answer.', face: fbFace(FB_FACES.miss) };
+  if (ok && o.combo) return { line: o.combo + ' in a row!', face: fbLast = FB_FACES.combo[o.combo] };
+  const line = o.line || (ok ? (o.back ? 'You kept going!' : pick(low ? ['Yes!', 'That\'s it!', 'You got it!', 'Well done!'] : ['Correct!', 'That\'s right!', 'Yes, exactly!']))
+    : pick(low ? ['Not yet. Look:', 'Not quite. Look:'] : ['Not quite.', 'Not this time.']));
+  return { line, face: fbFace(ok ? FB_FACES.ok : FB_FACES.miss) };
+}
+// f: ok, line, face, ans (html), why (html), say (text), auto (it may play by itself), he, heOpen, flag, save (html), combo.
+const fbPetOn = f => !!(f.combo && dash.pet && lowKid());
+const fbClass = f => (f.ok ? 'ok' : 'try') + (fbPetOn(f) ? ' combo' : '') + (lowKid() ? '' : ' calm');
+function fbSheet(f){
+  return `<div class="fbrow"><img class="fbcoco" src="${cocoSrc(f.face)}" alt="">
+      <div class="fbbody" id="fbtext"><div class="fbhead"><div class="bubble" id="fb">${icon(f.ok ? 'check-circle' : 'x-circle')}<span>${esc(f.line)}${heLine(heOf(f.line))}</span></div>
+        ${sayHas(f.say) ? sayBtn(f.say) : ''}${f.save || ''}${f.he ? '<button class="btn btn-glass btn-sm" data-ehe="1" lang="he">בעברית</button>' : ''}
+        ${f.flag ? `<button class="fbflag" data-flag="${esc(f.flag)}" aria-label="Something wrong here?" title="Something wrong here?">${icon('flag')}</button>` : ''}</div>
+        <div id="fbnote"></div>
+        ${f.ans ? `<div class="fbans">${f.ans}</div>` : ''}${f.why ? `<div class="fbwhy">${f.why}</div>` : ''}
+        ${f.he ? `<div class="mhe" id="mehe" dir="rtl" lang="he"${f.heOpen ? '' : ' hidden'}>${msHe(f.he)}</div>` : ''}<div id="explain"></div></div>
+      ${fbPetOn(f) ? petArt(dash.pet, 'celebrate', 'fbpet') : ''}</div>`;
+}
+// Faded at the bottom while there is more to read.
+function fbFade(){
+  const el = document.getElementById('fbtext');
+  if (!el) return;
+  const f = () => el.classList.toggle('more', el.scrollTop + el.clientHeight < el.scrollHeight - 4);
+  el.onscroll = f;
+  f();
+}
+// A double tap on Check must not skip the sheet.
+const fbEarly = () => Date.now() - fbAt < fbHold;
+// The sheet is on the screen: it is read to screen readers, Next gets the focus, and the sentence plays when it may.
+// Returns true when a recording is going to play; then onSaid runs at its end.
+function fbAfter(f, next, onSaid){
+  const box = document.getElementById('fbtext'), txt = h => { const d = document.createElement('div'); d.innerHTML = String(h || '').replace(/<br>/g, '. '); return d.textContent.trim(); };
+  fbAt = Date.now(); fbHold = f.ok ? 350 : 600;
+  fbFade();
+  announce([f.line, f.ok ? '' : txt(f.ans), txt(f.why)].filter(Boolean).join(' '));
+  const b = document.getElementById(next);
+  if (b) try { b.focus({ preventScroll: true }); } catch(e){}
+  if (!f.auto || !lowKid() || !soundOn() || !sayHas(f.say)) return false;
+  setTimeout(() => { if (box && document.getElementById('fbtext') === box && !sayClip(f.say, { onEnd: onSaid }) && onSaid) onSaid(); }, 450);
+  return true;
+}
+// The progress bar. The page is drawn again for every answer, so it is drawn at its last width and then moves (exMove).
+function exBar(share, label, combo){
+  const o = G || MS, from = o.exw == null ? share : o.exw, pc = x => Math.round(x * 1000) / 10 + '%';
+  o.exw = share;
+  return `<div class="exbar${combo ? ' combo' : ''}" role="progressbar" aria-label="${label}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(share * 100)}"><i data-to="${pc(share)}" style="width:${pc(from)}"></i></div>`;
+}
+function exMove(){
+  const el = app.querySelector('.exbar i');
+  if (!el || el.style.width === el.dataset.to) return;
+  el.getBoundingClientRect();
+  el.style.width = el.dataset.to;
+}
+// The pieces of a redo: fixed, now, still to come. A question missed again just waits.
+const fixBars = f => { const now = (f.items ? f.items[f.i] : f.S[f.si]).no; return Array.from({ length: f.list }, (_, k) => `<i class="${f.marks[k] ? 'ok' : k === now ? 'on' : ''}"></i>`).join(''); };
+
+// An answer in a game. explain: the html of duels and the level test; o: the same for the sheet (ans, why, say; read: there is
+// something to read, so a right answer waits for Next too).
+function answered(ok, explain, o){
+  const it = G.items[G.i], half = ok && G.retry === G.i, before = streakAt(G.res, G.i);
   G.locked = true;
-  buzz(ok);
-  const it = G.items[G.i], half = ok && G.retry === G.i;
   G.res.push(ok && !half);
   if (half) G.half.add(G.i);
   (ok && !half ? G.right : G.missed).push(it.id);
+  if (G.duel || G.place) return answeredPlain(ok, it, explain);
+  const gate = !!G.gate, go = () => { if (G && G.items[G.i] === it && G.locked && !f.held) { speechStop(); G.i++; renderItem(); } };
+  const back = ok && before === 0 && G.i >= 2 && !G.res[G.i - 1] && !G.res[G.i - 2];
+  const combo = ok && !half && !gate && !G.fix ? comboHit(before, before + 1) : 0;
+  let fix = '';
+  if (G.fix) {
+    fix = ok ? 'ok' : it.again ? 'last' : 'again';
+    if (ok) G.marks[it.no] = true; else if (!it.again) G.items.push(gameFixItem(it, it.no, true));
+  }
+  const f = Object.assign({ ok, combo, auto: !gate && !o.quiet, save: !gate && !G.fix && !ok && saverOn() ? saveBtn(it.id) : '' },
+    fbWords(ok, { combo, back, fix, line: half ? pick(['You got it this time!', 'Nice fix!']) : '' }),
+    { ans: ok && !o.read ? '' : esc(o.ans), why: o.why, say: gate ? '' : o.say });
+  const dock = app.querySelector('#gs .gdock');
+  if (dock.contains(document.activeElement)) document.activeElement.blur();
+  dock.className = 'gdock fbk ' + fbClass(f);
+  dock.innerHTML = fbSheet(f) + `<div class="gslot" id="gnext"><button class="btn btn-primary btn-block" id="gnext-btn">Next ${icon('arrow-right')}</button></div>`;
+  // She taps the speaker: the round waits for Next, so nothing is cut in the middle.
+  const spk = dock.querySelector('.fbhead [data-sayline]');
+  if (spk) spk.addEventListener('pointerdown', () => { f.held = true; });
+  bindSave(document.getElementById('fbtext'));
+  buzz(ok, G.fix && ok ? 'fix' : G.res.filter(Boolean).length);
+  if (combo) notes([[1568, .2, .42, .04]]);
+  if (ok) xpPop(half);
+  const bar = document.getElementById('gprog');
+  if (bar) bar.innerHTML = G.fix ? fixBars(G) : gameBars();
+  else { app.querySelector('#gs .exbar').outerHTML = exBar((G.i + 1) / G.items.length, 'Round', combo); exMove(); }
+  const plays = fbAfter(f, 'gnext-btn', ok && !o.read ? () => setTimeout(go, 250) : null);
+  // Nothing to read: a right answer moves on by itself (Next is there for a kid who does not want to wait). The gate as always.
+  if (ok && (gate || !o.read)) setTimeout(go, plays ? 5000 : gate && o.read && it.game !== 'type' ? 1900 : gate ? 1100 : 1400);
+}
+// Duels, the boss and the level test: the answer time is scored, or there is nothing to explain. Right: quick praise and on to the
+// next item. Wrong: the answer, and Next.
+function answeredPlain(ok, it, explain){
+  buzz(ok);
   if (G.duel) duelAnswer(ok); else document.getElementById('gprog').innerHTML = gameBars();
   const fb = document.getElementById('fb');
   fb.className = 'bubble ' + (ok ? 'ok' : 'no');
-  fb.textContent = half ? pick(['Yes! Second time lucky!', 'You got it this time!', 'Nice fix!']) : ok ? pick(['Correct!', 'Great!', 'Yes! You got it!', 'Perfect!', 'Well done!'])
+  fb.textContent = ok ? pick(['Correct!', 'Great!', 'Yes! You got it!', 'Perfect!', 'Well done!'])
     : pick(['Oops! Let\'s look at the answer.', 'Almost! Here is the answer.', 'Not quite. Now you know!']);
   petReact(ok ? 'celebrate' : 'oops');
   // The level test moves on by itself: no explanations, no Next button.
   if (G.place) { setTimeout(() => { if (G && G.items[G.i] === it) { G.i++; renderItem(); } }, ok ? 900 : 1500); return; }
   const learn = it.game === 'listen' || it.game === 'spot';
   if (ok) {
-    xpPop(half);
+    xpPop(false);
     if (learn) document.getElementById('explain').innerHTML = `<div class="answer-box">${explain}</div>`;
     setTimeout(() => { if (G && G.items[G.i] === it) { G.i++; renderItem(); } }, learn ? 1900 : 1100);
     return;
   }
-  document.getElementById('explain').innerHTML = `<div class="answer-box">${explain}${!G.gate && !G.duel && saverOn() ? saveBtn(it.id) : ''}</div>`;
+  document.getElementById('explain').innerHTML = `<div class="answer-box">${explain}</div>`;
   document.getElementById('gnext').innerHTML = `<button class="btn btn-primary btn-block" id="gnext-btn">Next ${icon('arrow-right')}</button>`;
-  bindSave(document.getElementById('explain'));
 }
 
 function petReact(mood){
@@ -4269,8 +4499,8 @@ function petReact(mood){
 
 function xpPop(half){
   const earned = G.right.length * 2 + (G.half ? G.half.size : 0);
-  if (G.gate || G.place || dash.games.todayXp + earned > dash.games.dayCap) return;
-  const img = document.getElementById('gpet'), r = img ? img.getBoundingClientRect() : { left: window.innerWidth - 90, top: 30 };
+  if (G.gate || G.place || G.fix || dash.games.todayXp + earned > dash.games.dayCap) return;
+  const img = document.querySelector('#gs .fbcoco') || document.getElementById('gpet'), r = img ? img.getBoundingClientRect() : { left: window.innerWidth - 90, top: 30 };
   const s = document.createElement('div');
   s.className = 'xp-pop';
   if (lowKid()) s.innerHTML = icon('heart', 'duotone'); else s.textContent = half ? '+1 XP' : '+2 XP';
@@ -4279,22 +4509,103 @@ function xpPop(half){
   setTimeout(() => s.remove(), 1000);
 }
 
+// ---- The end of a mission or a round (specs/exercise-feel.md): the result is sent first, then the redo is offered, then the score ----
+// The save line is kept on R, because the finish screen may come long after the answer of the server.
+let endNow = null;
+function saveSt(R, cls, html){
+  R.st = [cls, html];
+  const el = endNow === R && document.getElementById('savest');
+  if (el) { el.className = 'saved ' + cls; el.innerHTML = html; }
+}
+const saveLine = R => R.st ? `<div class="saved ${R.st[0]}" id="savest">${R.st[1]}</div>` : '<div class="saved wait" id="savest"><span class="mini-spin"></span>Saving…</div>';
+// Points, a growing pet: after the finish screen has shown the score, never on top of the redo.
+function endThen(R, f){ if (R.shown) f(); else (R.after = R.after || []).push(f); }
+// The score counts up, the stars land one by one, then the confetti and what waited (endThen). Back home works at once.
+function endPlay(R, o){
+  const still = calmMotion(), n = document.getElementById('endn'), here = () => endNow === R && n && n.isConnected, at = (ms, f) => setTimeout(() => { if (here()) f(); }, still ? 0 : ms);
+  if (!still && o.correct > 0) {
+    n.textContent = '0';
+    const t0 = Date.now() + 250, tk = setInterval(() => {
+      const p = Math.max(0, Math.min(1, (Date.now() - t0) / 600));
+      n.textContent = Math.round(o.correct * (1 - Math.pow(1 - p, 3)));
+      if (p >= 1 || !here()) clearInterval(tk);
+    }, 40);
+  }
+  for (let k = 0; k < (o.stars || 0); k++) at(900 + k * 220, () => notes([[[784, 988, 1175][k], 0, .18, .05]]));
+  const end = o.stars ? 1600 : 950;
+  at(end, () => {
+    notes([[392, 0, .9, .03], [494, 0, .9, .03], [587, 0, .9, .03], [784, 0, .9, .03]]);
+    if (o.party) { confetti(); if (dash.pet && dash.pet.move) playMove(document.getElementById('resultpet'), dash.pet.move); }
+  });
+  setTimeout(() => { R.shown = true; (R.after || []).splice(0).forEach(f => f()); }, still ? 0 : end + 800);
+}
+// "You fixed 2!": what was fixed, never what was not.
+function fixPill(f){
+  const n = f ? f.marks.filter(Boolean).length : 0;
+  if (!n) return '';
+  const line = n === f.list ? (n === 1 ? 'You fixed it!' : 'You fixed all ' + n + '!') : 'You fixed ' + n + '!';
+  return `<div class="saved fxpill"><img src="${cocoSrc('cheer')}" alt=""><span>${line}${heLine(heOf(line))}</span></div>`;
+}
+const fixCap = pct => pct < .5 ? 2 : lowKid() ? 3 : 4;
+// The card between the last question and the score. o: n, title, correct, total, go, skip.
+function fixOffer(o){
+  const head = lowKid() ? (o.n === 1 ? 'Let\'s fix this one together!' : 'Let\'s fix these together!') : o.n === 1 ? 'Go over one mistake?' : 'Go over ' + o.n + ' mistakes?';
+  const keep = 'Your score stays ' + o.correct + ' of ' + o.total;
+  app.innerHTML = `<div class="gscreen gplay" id="fxs">
+    <div class="gtop"><button class="btn btn-glass icon-btn" id="fxx" title="Go to my score">${icon('x')}</button>
+      <div style="flex:1;min-width:0"><h2>${esc(o.title)}</h2></div>${soundBtn()}</div>
+    <div class="gstage enter"><div class="glass fxcard"><img src="${cocoSrc('thumbs')}" alt=""><div><h2>${head}</h2>${heLine(heOf(head))}</div>
+      <div class="sub">${o.n === 1 ? 'One question, two tries' : o.n + ' questions, two tries each'}${heLine('לכל שאלה יש שני ניסיונות.')}</div>
+      <div class="saved"><span>${keep}${heLine(heOf(keep))}</span></div></div></div>
+    <div class="gdock"><button class="btn btn-glass btn-block" id="fxno">Not now</button>
+      <div class="gslot" id="gnext"><button class="btn btn-primary btn-block" id="fxgo">Let's go ${icon('arrow-right')}</button></div></div>
+  </div>`;
+  window.scrollTo(0, 0);
+  fbAt = Date.now(); fbHold = 350;
+  document.getElementById('fxgo').onclick = () => { if (!fbEarly()) o.go(); };
+  document.getElementById('fxno').onclick = document.getElementById('fxx').onclick = () => { if (!fbEarly()) o.skip(); };
+}
+// A missed item for the redo: shuffled again, a wrong word as a choice of two; the second try has help.
+function gameFixItem(it, no, again){
+  const c = Object.assign({}, it, { no, again: !!again }), w = it.game === 'spot' && !it.pick && it.fix && (String(it.raw).match(/\*(.*?)\*/) || [])[1];
+  if (w && w !== it.fix) { c.pick = true; c.answer = it.fix; c.options = [it.fix, w]; }
+  if (c.options) {
+    c.options = shuffle(c.options);
+    if (again && c.options.length > 2) c.options.splice(c.options.findIndex(x => x !== c.answer), 1);
+  }
+  if (it.game === 'build') { c.order = shuffle(it.order); c.first = !!again; }
+  return c;
+}
+
 function finishRound(){
   if (G.place) return placeNext();
   if (G.gate) return finishGate();
   if (G.duel) return finishDuel();
+  if (G.fix) { const f = G; G = null; return gameFinish(f.parent, f); }
   const correct = G.res.filter(Boolean).length, total = G.res.length, pct = total ? correct / total : 0;
-  const mood = pct >= .8 ? 'celebrate' : pct >= .5 ? 'happy' : 'oops';
   store.set(seenKey(), (store.get(seenKey()) || []).concat(G.items.map(x => x.id)).slice(-60));
-  const R = { game: G.game, level: dash.girl.level, correct, total, missed: G.missed.slice(), right: G.right.slice(), second: G.half ? G.half.size : 0 };
-  const keep = saverOn() ? G.items.map(x => x.id) : [];
+  const R = { game: G.game, level: dash.girl.level, correct, total, missed: G.missed.slice(), right: G.right.slice(), second: G.half ? G.half.size : 0, pct,
+    keep: saverOn() ? G.items.map(x => x.id) : [] };
+  const list = G.items.filter((x, k) => !G.res[k] && !(G.half && G.half.has(k))).slice(0, fixCap(pct));
   G = null;
+  saveRound(R);
+  if (!list.length) return gameFinish(R);
+  fixOffer({ n: list.length, title: R.game === 'mine' ? 'My words' : GAME_INFO[R.game].name, correct, total, skip: () => gameFinish(R), go: () => {
+    G = { game: R.game, fix: true, parent: R, list: list.length, marks: [], items: list.map((x, i) => gameFixItem(x, i)), i: 0, res: [], missed: [], right: [], built: [], locked: false,
+      sc: false, retry: -1, half: new Set() };
+    renderItem();
+  } });
+}
+// The score of a round. f: the redo she played, or nothing.
+function gameFinish(R, f){
+  const { correct, total, pct, keep } = R;
+  endNow = R;
   app.innerHTML = `<div class="gscreen">
     <div class="result">
-      ${dash.pet ? petArt(dash.pet, mood, 'pet-img', { id: 'resultpet' }) : ''}
-      <h1>${correct}/${total}</h1>${R.second ? `<span class="chip orange">${icon('lifebuoy')} +${R.second} on the second try</span>` : ''}
-      <h2>${pct === 1 ? 'Perfect round!' : pct >= .8 ? 'Great job!' : pct >= .5 ? 'Nice work!' : 'Good try. Keep going!'}</h2>
-      <div class="saved wait" id="savest"><span class="mini-spin"></span>Saving…</div>
+      ${dash.pet ? petArt(dash.pet, pct >= .8 ? 'celebrate' : 'happy', 'pet-img', { id: 'resultpet' }) : ''}
+      <h1 aria-label="${correct} of ${total}"><span id="endn">${correct}</span>/${total}</h1>${R.second ? `<span class="chip orange">${icon('lifebuoy')} +${R.second} on the second try</span>` : ''}
+      <h2>${pct === 1 ? 'Perfect round!' : pct >= .8 ? 'Great job!' : pct >= .5 ? 'Nice work!' : 'Good try. Keep going!'}</h2>${fixPill(f)}
+      ${saveLine(R)}
       ${R.missed.length ? '<div class="sub" style="font-size:13px;max-width:290px">The ones you missed will come back in another game, so you can learn them.</div>' : ''}
     </div>
     ${keep.length ? `<div class="glass panel keepwords" id="keepwords"><div class="row-flex between"><h2 style="font-size:16px">Save words</h2><span class="sub" style="margin:0;font-size:13px">for My words</span></div>
@@ -4303,8 +4614,6 @@ function finishRound(){
       <button class="btn btn-primary btn-block" id="again">${icon('arrows-clockwise')} Play again</button>
       <button class="btn btn-glass btn-block" id="home">Back</button></div>
   </div>`;
-  if (pct >= .8) confetti();
-  if (pct >= .8 && dash.pet && dash.pet.move) setTimeout(() => playMove(document.getElementById('resultpet'), dash.pet.move), 450);
   document.getElementById('again').onclick = () => startGame(R.game);
   document.getElementById('home').onclick = renderDash;
   if (keep.length) loadBank().then(B => {
@@ -4313,19 +4622,19 @@ function finishRound(){
     el.innerHTML = keep.map(id => { const x = itemById(B, id), v = x && savedView(x); return v ? `<div class="keeprow"><span><b>${esc(v.text)}</b>${v.sub ? `<span class="sub">${esc(v.sub)}</span>` : ''}</span>${saveBtn(id)}</div>` : ''; }).join('');
     bindSave(el);
   });
-  saveRound(R);
+  endPlay(R, { correct, party: pct >= .8 || (f && f.marks.filter(Boolean).length === f.list) });
 }
 
 async function saveRound(R){
-  const status = (cls, html) => { const el = document.getElementById('savest'); if (el) { el.className = 'saved ' + cls; el.innerHTML = html; } };
+  const send = { game: R.game, level: R.level, correct: R.correct, total: R.total, missed: R.missed, right: R.right, second: R.second || 0 };
   try {
-    setDash(await call('apiGameResult', session.name, session.pin, R.game, R.level, R.correct, R.total, R.missed, R.right, R.second || 0));
+    setDash(await call('apiGameResult', session.name, session.pin, send.game, send.level, send.correct, send.total, send.missed, send.right, send.second));
     homeStale = true;
-    status('', icon('check') + (lowKid() ? (dash.gameXp && dash.pet ? ' Saved · ' + esc(dash.pet.name) + ' grew a little!' : ' Saved') : dash.gameXp ? ' Saved · +' + dash.gameXp + ' XP for ' + esc(dash.pet ? dash.pet.name : 'you') : ' Saved · XP is full for today'));
-    checkGrowth();
+    saveSt(R, '', icon('check') + (lowKid() ? (dash.gameXp && dash.pet ? ' Saved · ' + esc(dash.pet.name) + ' grew a little!' : ' Saved') : dash.gameXp ? ' Saved · +' + dash.gameXp + ' XP for ' + esc(dash.pet ? dash.pet.name : 'you') : ' Saved · XP is full for today'));
+    endThen(R, checkGrowth);
   } catch(e){
-    queueResult(R);
-    status('err', icon('wifi-slash') + ' Saved on this phone. It will sync when you are online.');
+    queueResult(send);
+    saveSt(R, 'err', icon('wifi-slash') + ' Saved on this phone. It will sync when you are online.');
   }
 }
 
@@ -4403,7 +4712,7 @@ async function flushPending(){
 
 // Read-aloud (Hear it, word taps, Read to me): Chacho's recordings in docs/say (tools/voice_google.py). The phone's own voice
 // only for a text without a recording, or when the recording cannot play (offline).
-const SAY_V = 4;
+const SAY_V = 5;
 let SAY = null, sayAudio = null, sayLoading = false;
 // FNV-1a of the lower-cased text with its spaces collapsed; the same function as sayKey in tools/voice-list.js.
 function sayKey(text){
@@ -4603,7 +4912,7 @@ function msScreens(m){
 const msKey = () => 'eq_ms_' + (session ? session.name : '');
 const msQid = n => 'x:' + MS.id + ':' + (n + 1);
 // The real question id of a screen (a review screen keeps the id it has in its own mission).
-const msQidOf = sc => MS.review ? 'x:' + sc.id + ':' + (sc.qn + 1) : msQid(sc.q0);
+const msQidOf = sc => MS.review || MS.fix ? 'x:' + (sc.id || MS.id) + ':' + (sc.qn + 1) : msQid(sc.q0);
 const msNorm = s => String(s || '').toLowerCase().replace(/[\u2018\u2019]/g, '\'').replace(/[.!?,;:"]+/g, ' ').replace(/\s+/g, ' ').trim();
 // One spelling for words that British and American English spell differently (colour/color, realise/realize, centre/center,
 // travelled/traveled, grey/gray...), so a typed answer counts in either (night review, finding 19).
@@ -4632,6 +4941,7 @@ async function startMission(date, practice){
   const w = dash.week.find(x => x.date === date);
   if (!w || !w.mission) return;
   if (w.done && !practice) return;
+  if (!practice && msSending === w.mission.id + date) return toast('One moment. We are saving your mission.');
   app.innerHTML = '<div class="spinner"></div>';
   let list;
   try { list = await loadMissions(msFile(w.mission.id)); }
@@ -4641,10 +4951,11 @@ async function startMission(date, practice){
   const saved = practice ? null : msSaved(w);
   const chat = await chatForMission(m.id);
   MS = { m, w, id: m.id, date, S: msAddSay(msAddChat(msScreens(m), chat), m, micAllowed(dash.girl)), si: saved ? saved.si : 0, res: saved ? saved.res : [], missed: saved ? saved.missed : [],
-    right: saved ? saved.right : [], active: saved ? saved.active : 0, last: Date.now(), sub: {}, he: false, practice: !!practice,
+    right: saved ? saved.right : [], sorts: (saved && saved.sorts) || {}, active: saved ? saved.active : 0, last: Date.now(), sub: {}, he: false, practice: !!practice,
     seed: hashStr(session.name + ':' + m.id + ':' + date), guess: saved ? saved.guess : null, wr: (saved && saved.wr) || {} };
   MS.si = Math.min(MS.si, MS.S.length - 1);
   if (saved) toast('Welcome back! Your mission goes on from where you stopped.');
+  fbPreload();
   msClock();
   msRender();
 }
@@ -4672,8 +4983,8 @@ function msClockText(){
   return icon('timer') + ' ' + Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
 }
 function msKeep(){
-  if (!MS || MS.practice || MS.review) return;
-  store.set(msKey(), { id: MS.id, date: MS.date, si: MS.si, res: MS.res, missed: MS.missed, right: MS.right, active: MS.active, guess: MS.guess, wr: MS.wr });
+  if (!MS || MS.practice || MS.review || MS.fix || MS.end) return;
+  store.set(msKey(), { id: MS.id, date: MS.date, si: MS.si, res: MS.res, missed: MS.missed, right: MS.right, active: MS.active, guess: MS.guess, wr: MS.wr, sorts: MS.sorts });
 }
 function msStopAudio(){
   if (msAudio) { try { msAudio.pause(); } catch(e){} msAudio = null; }
@@ -4692,9 +5003,10 @@ function msRender(){
   const sc = MS.S[MS.si], m = MS.m, info = MS_TYPES[m.type] || MS_TYPES.grammar;
   if (sc.t === 'chat') return msChat(sc);
   const nq = msCount(m), qNow = sc.t === 'q' ? Math.min(nq, sc.q0 + 1) : null;
-  const sub = MS.review ? 'Mission review · ' + (MS.si + 1) + ' of ' + (MS.S.length - 1)
-    : info[0] + ' · ' + esc(MS.w.level || dash.girl.levelLabel) + (qNow ? ' · question ' + qNow + ' of ' + nq : '');
-  const parts = MS.review ? '' : `<div class="mparts">${MS_PARTS.map((p, i) => `<span class="${i < sc.part ? 'done' : i === sc.part ? 'on' : ''}">${p}</span>`).join('')}</div>`;
+  const sub = MS.fix ? 'Fixing together · ' + (sc.again ? 'one more try' : MS.si + 1 + ' of ' + MS.list)
+    : MS.review ? 'Mission review · ' + (MS.si + 1) + ' of ' + (MS.S.length - 1)
+    : MS_PARTS[sc.part] + (qNow ? ' · ' + qNow + ' of ' + nq : ' · ' + info[0]);
+  const parts = MS.fix ? `<div class="gprog fix" id="gprog">${fixBars(MS)}</div>` : exBar(msDoneShare(), 'Mission', MS.sub.fb && MS.sub.fb.combo);
   // The same screen drawn again (an answer, a tap on a word): the stage and its text keep where they were scrolled.
   const same = MS.drawn === MS.si, keep = same ? [...app.querySelectorAll('#ms .gstage, #ms .mtext')].map(el => el.scrollTop) : null;
   MS.ready = null; MS.check = null;
@@ -4704,7 +5016,7 @@ function msRender(){
   else if (sc.t === 'play') [body, line, mood] = msPlay(sc);
   else if (sc.t === 'q') [body, line, mood] = msItem(sc);
   else if (sc.t === 'say') [body, line, mood] = msSay(sc);
-  else return msFinish();
+  else return msEnd();
   // The main button keeps its place from the start: Check while it is needed, then Next (grey until it can be tapped).
   const slot = MS.ready ? msNextHtml(MS.ready)
     : MS.check ? `<button class="btn btn-primary btn-block" data-check="${MS.check.k}"${MS.check.ready ? '' : ' disabled'}>${MS.check.label || 'Check'} ${icon('check')}</button>`
@@ -4712,15 +5024,16 @@ function msRender(){
   app.innerHTML = `<div class="gscreen mscreen gplay" id="ms">
     <div class="gtop"><button class="btn btn-glass icon-btn" id="msquit" title="Stop">${icon('x')}</button>
       <div style="flex:1;min-width:0"><h2>${esc(m.kid || m.title)}</h2><div class="sub" style="font-size:13px;margin:0">${sub}</div></div>
-      ${soundBtn()}${msShowClock() ? `<span class="chip" id="msclock">${msClockText()}</span>` : ''}</div>
+      ${soundBtn()}${msShowClock() && !MS.fix ? `<span class="chip" id="msclock">${msClockText()}</span>` : ''}</div>
     ${parts}
     <div class="gstage${same ? '' : ' enter'}">${body}</div>
-    <div class="gdock">
+    ${sc.t === 'q' && MS.sub.done ? `<div class="gdock fbk ${fbClass(MS.sub.fb)}">${fbSheet(MS.sub.fb)}` : `<div class="gdock">
       <div class="react">${dash.pet ? petArt(dash.pet, mood, 'gpet', { id: 'gpet' }) : ''}<div class="bubble" id="fb" aria-live="polite">${line}</div></div>
-      <div id="explain"></div>
+      <div id="explain"></div>`}
       <div class="gslot" id="gnext">${slot}</div>
     </div>
   </div>`;
+  fbFade(); exMove();
   MS.sub.textMax = fitText(same ? MS.sub.textMax : null);
   if (keep) app.querySelectorAll('#ms .gstage, #ms .mtext').forEach((el, i) => { if (keep[i] != null) el.scrollTop = keep[i]; });
   else window.scrollTo(0, 0);
@@ -4733,7 +5046,7 @@ function msRender(){
   document.getElementById('ms').onclick = msClick;
   const ti = document.getElementById('mstype');
   if (ti) ti.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); msCheckType(); } };
-  if (sc.t === 'q' && sc.it.k === 'hear' && !MS.sub.done) setTimeout(() => sayWord(sc.it.say), 350);
+  if (sc.t === 'q' && sc.it.k === 'hear' && !MS.sub.done && !same && soundOn()) { const s0 = MS.sub; setTimeout(() => { if (MS && MS.sub === s0 && !s0.done) sayWord(sc.it.say); }, 350); }
   if (sc.t === 'q' && sc.it.k === 'write') msWriteBind(sc);
   kbdFit();
 }
@@ -4747,7 +5060,8 @@ function fitText(max){
   if (!tx || getComputedStyle(st).overflowY !== 'auto') return null;
   if (max == null) {
     tx.style.maxHeight = 'none';
-    max = Math.max(82, Math.min(tx.scrollHeight, st.clientHeight - (st.scrollHeight - tx.offsetHeight)));
+    // A small phone keeps a little more room, so the answer sheet does not reach the last answer.
+    max = Math.max(82, Math.min(tx.scrollHeight, st.clientHeight - (st.scrollHeight - tx.offsetHeight) - (window.innerHeight < 700 ? 44 : 0)));
   }
   tx.style.maxHeight = max + 'px';
   const fade = () => tx.classList.toggle('more', tx.scrollTop + tx.clientHeight < tx.scrollHeight - 4);
@@ -4841,7 +5155,7 @@ function msPlay(sc){
 const msWordsBtn = p => `<button class="btn btn-glass btn-sm" data-words="${p}" aria-expanded="${MS.sub.words === p ? 'true' : 'false'}">${icon('article')} ${MS.sub.words === p ? 'Hide the words' : 'Show the words'}</button>`;
 function msWords(p){
   const ex = document.getElementById('explain');
-  if (MS.sub.words === p) { MS.sub.words = null; if (ex) ex.innerHTML = ''; }
+  if (MS.sub.words === p) { MS.sub.words = null; if (ex) ex.innerHTML = ''; fbFade(); }
   else { MS.sub.words = p; msShowLines(MS.m.show.parts[p].lines); }
   app.querySelectorAll('[data-words]').forEach(b => b.outerHTML = msWordsBtn(Number(b.dataset.words)));
 }
@@ -4888,6 +5202,7 @@ function msSpeakLines(lines, onEnd){
 function msShowLines(lines){
   const ex = document.getElementById('explain');
   if (ex) ex.innerHTML = `<div class="answer-box mscript">${lines.map(([w, t]) => `<div><b>${esc((MS.m.show.names || {})[w] || w)}:</b> ${esc(t)}</div>`).join('')}</div>`;
+  if (ex && ex.closest('.fbbody')) { ex.scrollIntoView({ block: 'nearest' }); fbFade(); }
 }
 
 // One question screen. Its context: the part of the show (a Listen again button) or the story card it belongs to.
@@ -4898,7 +5213,7 @@ function msItem(sc){
   const playPart = sc.ctx.play != null ? sc.ctx.play : it.clip;
   if (playPart != null && MS.m.show) top = `<div class="row-flex" style="gap:8px;justify-content:center"><button class="btn btn-glass btn-sm" data-again="${playPart}">${icon('speaker-high')} Listen again</button>${msWordsBtn(playPart)}</div>`;
   if (sc.ctx.chunk != null) top = msChunk(sc.ctx.chunk, k === 'find' && !sub.done, k === 'find' && sub.done ? it.a : null, sc.ctx.step);
-  const remind = prevWrong && !sub.done && k !== 'write' ? msRemind() : '';
+  const remind = sub.remind != null ? sub.remind : (sub.remind = prevWrong && !MS.fix && !sub.done && k !== 'write' ? msRemind(sc) : '');
   const step = sc.ctx.chunk != null ? '' : `<div class="qprompt" style="text-align:center">${esc(sc.ctx.step || '')}</div>`;
   let body = '';
   const shuffled = (arr, salt) => shuffle(arr.map((x, i) => i), rng32((MS.seed ^ hashStr(salt + ':' + sc.q0)) >>> 0));
@@ -4906,11 +5221,11 @@ function msItem(sc){
     const opts = k === 'tf' ? ['Right', 'Wrong'] : it.o, order = k === 'tf' ? [0, 1] : (it.keep ? opts.map((x, i) => i) : shuffled(opts, 'o'));
     const right = k === 'tf' ? (it.a ? 0 : 1) : it.a;
     const q = k === 'hear' ? `<div class="speak-row"><button class="speak" data-say="${esc(it.say)}" aria-label="Listen">${icon('speaker-high')}</button></div><div class="qbig" style="font-size:17px">${esc(it.q || 'Which one do you hear?')}</div>`
-      : `${it.pic ? `<img class="qpic" src="${picSrc(it.pic)}" alt="">` : ''}<div class="qbig mq">${msGap(it.q)}</div>${it.say ? `<button class="btn btn-glass btn-sm" data-say="${esc(it.say)}">${icon('speaker-high')} Listen</button>` : ''}`;
+      : `${it.pic ? `<img class="qpic" src="${picSrc(it.pic)}" alt="">` : ''}<div class="qbig mq">${msGap(it.q)}</div>${it.ask ? heLine(heOf(it.q)) : ''}${it.say ? `<button class="btn btn-glass btn-sm" data-say="${esc(it.say)}">${icon('speaker-high')} Listen</button>` : ''}`;
     body = `<div class="glass qcard">${k === 'tf' ? qPrompt('Is this right?') : ''}${q}</div>
       <div class="opts${msOptsClass(opts)}">${order.map(i => {
         const cls = sub.done ? (i === right ? ' ok' : i === sub.pick ? ' no' : '') : '';
-        return `<button class="opt${cls}" data-opt="${i}"${sub.done ? ' disabled' : ''}>${esc(opts[i])}</button>`;
+        return `<button class="opt${cls}" data-opt="${i}"${sub.done ? ' disabled' : ''}>${esc(opts[i])}${cls ? optMark(cls === ' ok') : ''}</button>`;
       }).join('')}</div>`;
     MS.sub.right = right;
   } else if (k === 'type') {
@@ -4920,7 +5235,7 @@ function msItem(sc){
     if (!sub.done) MS.check = { k: 'type', ready: true };
   } else if (k === 'build') {
     const words = it.s.split(' '), order = sub.order || (sub.order = (() => { let o = shuffled(words, 'b'); if (o.every((v, i) => words[v] === words[i])) o = o.reverse(); return o; })());
-    const built = sub.built || (sub.built = []);
+    const built = sub.built || (sub.built = it.first ? [0] : []);
     body = `${qPrompt(it.q || 'Tap the words in the right order', 'text-align:center')}
       <div class="slots" id="slots">${built.map(x => `<button class="tok placed" data-unbuild="${x}"${sub.done ? ' disabled' : ''}>${esc(words[x])}</button>`).join('')}</div>
       <div class="bank">${order.map(x => `<button class="tok${built.indexOf(x) >= 0 ? ' used' : ''}" data-build="${x}"${sub.done ? ' disabled' : ''}>${esc(words[x])}</button>`).join('')}</div>`;
@@ -4936,15 +5251,15 @@ function msItem(sc){
         return `<button class="tok${cls}" data-spot="${i}"${sub.done ? ' disabled' : ''}>${label}</button>`;
       }).join('')}</div></div>`;
   } else if (k === 'sort') {
-    const place = sub.place || (sub.place = {}), order = sub.order || (sub.order = shuffled(it.w, 's'));
-    const chip = i => { const ok = sub.done ? place[i] === it.w[i][1] : null; return `<button class="tok${sub.sel === i ? ' sel' : ''}${ok === true ? ' fixed' : ok === false ? ' wrongpick' : ''}" data-sortw="${i}"${sub.done ? ' disabled' : ''}>${esc(it.w[i][0])}</button>`; };
+    const place = sub.place || (sub.place = Object.assign({}, it.set)), set = it.set || {}, order = sub.order || (sub.order = shuffled(it.w, 's'));
+    const chip = i => { const ok = sub.done || set[i] != null ? place[i] === it.w[i][1] : null; return `<button class="tok${sub.sel === i ? ' sel' : ''}${ok === true ? ' fixed' : ok === false ? ' wrongpick' : ''}" data-sortw="${i}"${sub.done || set[i] != null ? ' disabled' : ''}>${esc(it.w[i][0])}</button>`; };
     // The words wait above the groups and keep their places when they move, so a tap never shifts the rest.
     body = `<div class="glass qcard">${qPrompt(it.q || 'Put each word in its group')}<div class="sub" style="margin:0;font-size:13px">Tap one, then tap its group.${heLine(heOf('Tap one, then tap its group.'))}</div></div>
       <div class="bank">${order.map(i => place[i] == null ? chip(i) : `<button class="tok used" tabindex="-1" disabled>${esc(it.w[i][0])}</button>`).join('')}</div>
       <div class="msort" style="--n:${it.g.length}">${it.g.map((g, gi) => `<div class="mbasket" data-basket="${gi}"><b>${esc(g)}</b>${order.filter(i => place[i] === gi).map(chip).join('')}</div>`).join('')}</div>`;
     if (!sub.done) MS.check = { k: 'sort', ready: Object.keys(place).length === it.w.length };
   } else if (k === 'spell') {
-    const letters = it.w.split(''), order = sub.order || (sub.order = shuffled(letters, 'l')), got = sub.got || (sub.got = []);
+    const letters = it.w.split(''), order = sub.order || (sub.order = shuffled(letters, 'l')), got = sub.got || (sub.got = it.first ? [0] : []);
     body = `<div class="glass qcard">${qPrompt('Spell the word')}<div class="qbig" style="font-size:17px">${esc(it.clue)}</div>
       <button class="btn btn-glass btn-sm" data-say="${esc(it.w)}">${icon('speaker-high')} Listen</button></div>
       <div class="mspell">${letters.map((x, i) => `<span class="slot${sub.done ? (sub.ok ? ' ok' : ' no') : ''}" data-unspell="${i}">${got[i] != null ? esc(letters[got[i]]) : ''}</span>`).join('')}</div>
@@ -4968,11 +5283,12 @@ function msItem(sc){
     body = msWriteBody(it, sub);
     if (!sub.done) MS.check = { k: 'write', ready: msWriteReady(it, sub), label: sub.tries ? 'Check again' : 'Check' };
   }
+  if (sub.done) { MS.ready = sub.next; return [top + remind + step + body, '', '']; }
   const hints = { mc: 'Hmm… which one is it?', tf: 'Read it carefully.', type: 'You can do it!', build: 'Let\'s build it together!', spot: 'Can you find it?',
     teach: dash.pet && it.s ? 'I said: "' + esc(it.s.replace(/\*/g, '')) + '" Is that right?' : 'Can you find the mistake?', sort: 'Where does each word go?', spell: 'Listen and spell it.',
-    hear: 'Listen carefully!', find: 'Look in the text!', gaps: 'Fill the gaps one by one.',
+    hear: soundOn() ? 'Listen carefully!' : 'Tap the speaker to listen.', find: 'Look in the text!', gaps: 'Fill the gaps one by one.',
     write: sub.tries ? 'Nearly there! Fix the orange ones and check again.' : 'Write it your way. Short and clear is great!' };
-  return [top + remind + step + body, sub.done ? (sub.line || '') : (hints[k] || 'Your turn!'), sub.done ? (sub.ok ? 'celebrate' : 'oops') : 'thinking'];
+  return [top + remind + step + body, hints[k] || 'Your turn!', 'thinking'];
 }
 // Long options one under the other; three short ones in a row.
 const msOptsClass = list => list.some(o => String(o).length > 14) ? ' one' : list.length === 3 && list.every(o => String(o).length <= 11) ? ' three' : list.length === 3 ? ' one' : '';
@@ -4985,12 +5301,19 @@ function msChunk(c, pick, hit, label){
   return `<div class="glass mstory" id="mstory"><div class="row-flex between" style="margin-bottom:6px"><span class="qprompt">${esc(label || MS.m.story.title)}</span>
     <button class="btn btn-glass btn-sm" data-read="${c}">${icon('speaker-high')} Read to me</button></div><div class="mtext">${words}</div></div>`;
 }
-function msRemind(){
+// After two misses in a row: the rule's first line, or the line of a word she just missed (never the word asked now).
+function msRemind(sc){
   const L = MS.m.learn || {};
-  const x = L.kind === 'rule' ? msMark((L.lines || [])[0] || '') + (L.ex && L.ex[0] ? '<br>' + msMark(L.ex[0]) : '')
-    : L.kind === 'words' ? 'Tap a word in the Learn card to hear it again, or think about the example sentences.'
-    : MS.m.show ? 'Tap Listen again before you answer.' : 'Look back at the text before you answer.';
-  return `<div class="answer-box mremind"><b>Remember:</b> ${x}</div>`;
+  let x = '';
+  if (L.kind === 'rule') x = msMark((L.lines || [])[0] || '') + (L.ex && L.ex[0] ? '<br>' + msMark(L.ex[0]) : '');
+  else if (L.kind === 'words') {
+    // The two answers she missed, and everything the question on the screen says or asks: a word in it is never the reminder.
+    const text = k => { const p = MS.S.find(x => x.t === 'q' && x.q0 <= k && k < x.q0 + (x.it.k === 'gaps' ? x.it.gaps.length : 1)); return p ? msShort(p.it, k - p.q0).toLowerCase() : ''; };
+    const missed = text(sc.q0 - 1) + ' ' + text(sc.q0 - 2), now = JSON.stringify(sc.it).toLowerCase(), has = (t, w) => t.indexOf(w.w.toLowerCase()) >= 0;
+    const w = (L.words || []).find(w => has(missed, w) && !has(now, w) && now.indexOf(String(w.d).toLowerCase()) < 0);
+    if (w) x = `<b style="color:inherit">${esc(w.w)}</b> = ${esc(w.d)}`;
+  } else x = MS.m.show ? 'Tap Listen again before you answer.' : 'Look back at the text before you answer.';
+  return x ? `<div class="answer-box mremind"><b>Remember:</b> ${x}</div>` : '';
 }
 
 // Read to me: Chacho's recording of the story card, the word he is saying lit up from the word times of the recording
@@ -5035,11 +5358,13 @@ function msClick(e){
   if (!t || !MS) return;
   const sc = MS.S[MS.si], sub = MS.sub, d = t.dataset;
   if (t.id === 'msquit') {
+    // Leaving the redo goes to her score: the mission is over and saved.
+    if (MS.fix) { const f = MS; msStopAudio(); MS = null; return msFinish(f.parent, f); }
     if (!(MS.quitAt > Date.now() - 3000)) { MS.quitAt = Date.now(); return toast(MS.review || MS.practice ? 'Tap again to stop.' : 'Tap again to stop. Your mission waits for you here.'); }
     const prev = MS.preview;
     msLeave(); return prev ? missionGallery() : renderDash();
   }
-  if (t.id === 'msnext') { msTouch(); MS.si++; MS.sub = {}; msKeep(); return msRender(); }
+  if (t.id === 'msnext') { if (sub.done && fbEarly()) return; msTouch(); MS.si++; MS.sub = {}; msKeep(); return msRender(); }
   if (d.say != null) return sayWord(d.say);
   if (d.deck != null) return msDeck(d.deck);
   if (d.he) { MS.he = !MS.he; return msRender(); }
@@ -5058,18 +5383,25 @@ function msClick(e){
     });
   }
   if (d.flag && MS.preview && TEACHER) {
-    t.parentElement.innerHTML = '<input class="input" id="tnote" placeholder="What is wrong? A short note" style="flex:1;min-width:0;height:36px"><button class="mflag" data-tsend="' + esc(d.flag) + '">Send</button>';
+    document.getElementById('fbnote').innerHTML = '<div class="row-flex" style="gap:6px;margin:6px 0"><input class="input" id="tnote" placeholder="What is wrong? A short note" style="flex:1;min-width:0;height:36px"><button class="btn btn-glass btn-sm" data-tsend="' + esc(d.flag) + '">Send</button></div>';
+    fbFade();
     const n = document.getElementById('tnote'); if (n) n.focus();
     return;
   }
   if (d.tsend) {
     const n = document.getElementById('tnote');
     call('apiTeacherFlag', TEACHER, MS.id, d.tsend, n ? n.value : '').then(() => toast('Note sent. Thank you!')).catch(e => toast(e.message, true));
-    t.parentElement.innerHTML = '<span class="mflag">Sent</span>';
+    document.getElementById('fbnote').innerHTML = '';
     return;
   }
-  if (d.flag) { if (session) call('apiFlag', session.name, session.pin, MS.id, d.flag, '').catch(() => {}); t.disabled = true; t.textContent = session ? 'Thanks! We will check it.' : 'Noted (preview: tell Claude which one).'; return; }
-  if (d.ehe) { const box = document.getElementById('mehe'); if (box) box.hidden = !box.hidden; return; }
+  if (d.flag) {
+    if (!(MS.flagAt > Date.now() - 4000)) { MS.flagAt = Date.now(); return toast('Tap the flag again to tell us something is wrong.'); }
+    MS.flagAt = 0;
+    if (session) call('apiFlag', session.name, session.pin, MS.id, d.flag, '').catch(() => {});
+    t.disabled = true;
+    return toast(session ? 'Thanks! We will check it.' : 'Noted (preview: tell Claude which one).');
+  }
+  if (d.ehe) { const box = document.getElementById('mehe'); if (box) { box.hidden = !box.hidden; if (!box.hidden) box.scrollIntoView({ block: 'nearest' }); fbFade(); } return; }
   if (sc.t === 'hook' && d.guess != null && MS.guess == null) { msTouch(); MS.guess = Number(d.guess); msKeep(); return msRender(); }
   if (sc.t === 'learn' && d.pred != null && MS.sub.pred == null) { MS.sub.pred = Number(d.pred); return msRender(); }
   if (sc.t === 'say' && t.id === 'msayrec') return msSayRec(sc);
@@ -5079,6 +5411,7 @@ function msClick(e){
   if (d.widea != null) return msWriteIdea(sc.it, Number(d.widea));
   const it = sc.it;
   if (d.opt != null) return msDone(Number(d.opt) === sub.right, { pick: Number(d.opt) });
+  if (soundOn() && (d.build != null || d.unbuild != null || d.spell != null || d.sortw != null)) tick();
   if (d.build != null) { sub.built.push(Number(d.build)); return msRender(); }
   if (d.unbuild != null) { sub.built.splice(sub.built.indexOf(Number(d.unbuild)), 1); return msRender(); }
   if (d.check === 'build') { const words = it.s.split(' '); return msDone(sub.built.map(x => words[x]).join(' ') === it.s, {}); }
@@ -5096,7 +5429,6 @@ function msClick(e){
     (sub.gres = sub.gres || [])[g] = ok;
     msRecord(sc.q0 + g, ok);
     if (g + 1 < it.gaps.length) { sub.g = g + 1; msRender(); return msGapFeedback(ok, it.gaps[g]); }
-    buzz(ok);
     return msDone(null, {});
   }
 }
@@ -5117,35 +5449,69 @@ function msRecord(n, ok, noReview){
   msTouch(); msKeep();
 }
 function msGapFeedback(ok, gap){
-  buzz(ok);
+  buzz(ok, MS.res.filter(x => x === true).length);
   const fb = document.getElementById('fb');
   if (fb) { fb.className = 'bubble ' + (ok ? 'ok' : 'no'); fb.textContent = ok ? pick(['Yes!', 'Right!', 'Good!']) : 'The answer is "' + gap.o[gap.a] + '".'; }
-  petReact(ok ? 'celebrate' : 'oops');
+  petReact(ok ? 'celebrate' : 'thinking');
   if (!ok && gap.why) document.getElementById('explain').innerHTML = `<div class="answer-box">${esc(gap.why)}</div>`;
 }
-// An answered question: the score, the pet, the explanation (Hebrew on request) and Next.
+// How much of the mission is behind her: every screen is one step, every gap of a text one.
+function msDoneShare(){
+  let all = 0, done = 0;
+  MS.S.forEach((s, i) => {
+    if (s.t === 'finish') return;
+    const gaps = s.t === 'q' && s.it.k === 'gaps', n = gaps ? s.it.gaps.length : 1;
+    all += n;
+    done += i < MS.si ? n : i > MS.si ? 0 : MS.sub.done ? n : gaps ? (MS.sub.gres || []).length : 0;
+  });
+  return all ? done / all : 0;
+}
+// An answered question: the score, then the sheet (the verdict, the answer after a miss, the reason) and Next.
 function msDone(ok, extra){
-  const sc = MS.S[MS.si], it = sc.it;
-  Object.assign(MS.sub, extra, { done: true });
-  if (it.k === 'gaps') {
-    const n = (MS.sub.gres || []).filter(Boolean).length;
-    ok = n === it.gaps.length;
-    MS.sub.ok = ok;
-    MS.sub.line = ok ? 'All the gaps are right!' : n + ' of ' + it.gaps.length + ' gaps right.';
-  } else {
-    MS.sub.ok = ok;
-    MS.sub.line = (extra && extra.line) || (ok ? pick(['Correct!', 'Great!', 'Yes! You got it!', 'Perfect!', 'Well done!']) : pick(['Oops! Let\'s look at the answer.', 'Almost! Here is the answer.', 'Not quite. Now you know!']));
-    msRecord(sc.q0, ok, it.k === 'write');
-  }
+  const sc = MS.S[MS.si], it = sc.it, sub = MS.sub, gaps = it.k === 'gaps', write = it.k === 'write', n = gaps ? it.gaps.length : 1;
+  const qs = MS.review || MS.fix ? null : msQuestions(MS.m), skip = qs && (k => !!qs[k] && qs[k][0].k === 'write'), before = streakAt(MS.res, sc.q0, skip);
+  Object.assign(sub, extra, { done: true });
+  // "Show the words", left open before the answer, closes: the sheet has its own text.
+  sub.words = null;
+  let line = (extra && extra.line) || '', fix = '';
+  if (gaps) {
+    const k = (sub.gres || []).filter(Boolean).length;
+    ok = k === n;
+    line = ok ? 'All the gaps are right!' : k + ' of ' + n + ' gaps right.';
+  } else if (MS.fix) {
+    MS.res[sc.q0] = ok;
+    fix = ok ? 'ok' : sc.again ? 'last' : 'again';
+    if (ok) MS.marks[sc.no] = true;
+    else if (!sc.again) MS.S.splice(MS.S.length - 1, 0, Object.assign({}, sc, { again: true, it: msFixAgain(it), q0: MS.S.length - 1 }));
+  } else msRecord(sc.q0, ok, write);
+  sub.ok = ok;
+  // What was already in the right group stays there when this comes back in the redo.
+  if (it.k === 'sort' && !ok && MS.sorts) { MS.sorts[sc.q0] = {}; it.w.forEach((w, i) => { if ((sub.place || {})[i] === w[1]) MS.sorts[sc.q0][i] = w[1]; }); msKeep(); }
+  const combo = ok && !write && !fix ? comboHit(before, streakAt(MS.res, sc.q0 + n, skip)) : 0;
+  const back = ok && !write && !gaps && !fix && sc.q0 >= 2 && MS.res[sc.q0 - 1] === false && MS.res[sc.q0 - 2] === false;
+  const answer = msAnswerText(it).replace(/<br>$/, ''), inWhy = write || it.k === 'sort';
+  const why = gaps ? it.gaps.map((g, j) => (sub.gres || [])[j] ? '' : `<div>${j + 1}. <b>${esc(g.o[g.a])}</b>${g.why ? ' · ' + esc(g.why) : ''}</div>`).join('') : esc(it.why || '');
+  const say = msSaySheet(it);
+  // The Writer's Desk has no wrong answer: always the green sheet.
+  const f = sub.fb = Object.assign({ ok: ok || write, combo, he: it.he, heOpen: !ok && heOn(), flag: msQidOf(sc), say: String(say[0] || '').replace(/["\u201c\u201d]/g, ''), auto: say[1] }, fbWords(ok || write, { combo, back, fix, line }),
+    { ans: ok || gaps || inWhy ? '' : answer, why: (inWhy && (write || !ok) ? answer + (write ? '' : '<br>') : '') + why });
+  sub.next = MS.si + 1 >= MS.S.length - 1 ? 'Finish' : 'Next';
   msRender();
-  const answer = msAnswerText(it);
-  const why = it.k === 'gaps' ? it.gaps.map((g, j) => (MS.sub.gres || [])[j] ? '' : `<div>${j + 1}. <b>${esc(g.o[g.a])}</b>${g.why ? ' · ' + esc(g.why) : ''}</div>`).join('') : '';
-  document.getElementById('explain').innerHTML = `<div class="answer-box">${(ok && it.k !== 'write') || it.k === 'gaps' ? '' : answer}${it.k === 'gaps' ? why : esc(it.why || '')}
-    <div class="mfoot">${it.he ? '<button class="mflag" data-ehe="1">בעברית</button>' : ''}<button class="mflag" data-flag="${esc(msQidOf(sc))}">Something wrong here?</button></div>
-    ${it.he ? `<div class="mhe" id="mehe" dir="rtl" lang="he" hidden>${msHe(it.he)}</div>` : ''}</div>`;
-  petReact(MS.sub.ok ? 'celebrate' : 'oops');
-  if (it.k !== 'gaps') buzz(MS.sub.ok);
-  msNextBtn(MS.si + 1 >= MS.S.length - 1 ? (MS.review ? 'Finish' : 'See my score') : 'Next');
+  buzz(gaps ? !!(sub.gres || [])[n - 1] : f.ok, fix === 'ok' ? 'fix' : MS.res.filter(x => x === true).length);
+  if (combo) notes([[1568, .2, .42, .04]]);
+  fbAfter(f, 'msnext');
+}
+// The sentence of an answer as it is said, and whether it may play by itself: a whole sentence or a word she just built, not
+// what she has just heard and not the answer to a question about a text.
+function msSaySheet(it){
+  const gap = /_{3,}/.test(it.q || '');
+  if (it.k === 'mc') return gap || it.ask ? [it.full || msFill(it.q, it.o[it.a]), true] : ['', false];
+  if (it.k === 'hear') return [it.say, false];
+  if (it.k === 'type') return [it.full || msFill(it.q, it.a[0]), true];
+  if (it.k === 'build') return [it.s, true];
+  if (it.k === 'spot' || it.k === 'teach') return [it.s.replace(/\*(.*?)\*/, it.fix || '').replace(/\s+/g, ' ').trim(), true];
+  if (it.k === 'tf') return /^["“].*["”]$/.test(it.q || '') ? [it.a ? it.q.replace(/^["“]|["”]$/g, '') : it.fix || '', true] : ['', false];
+  return [it.k === 'spell' ? it.w : '', it.k === 'spell'];
 }
 // The question with its answer filled in (a capital letter when the gap starts the sentence).
 const msFill = (q, a) => { const t = String(q || '').replace(/_{3,}/, a); return t.charAt(0).toUpperCase() + t.slice(1); };
@@ -5370,45 +5736,110 @@ function msSayRec(sc){
   setTimeout(() => { if (sub.listen && here()) { try { r.abort(); } catch(e){} } }, 15000);
 }
 
-// The end: the score, the hook's answer, what comes back, the dinner question, and the save.
-function msFinish(){
+// The last question is behind her: the score is counted and sent, then the redo is offered (or the finish screen comes).
+function msEnd(){
   clearInterval(msTick);
+  const R = MS;
+  if (R.fix) { MS = null; return msFinish(R.parent, R); }
   msTouch();
-  const m = MS.m, total = MS.review ? MS.S.length - 1 : msCount(m), correct = MS.res.filter(x => x === true).length;
-  const pct = total ? Math.round(correct / total * 100) : 0, stars = 1 + (pct >= 80 ? 1 : 0) + (pct === 100 ? 1 : 0);
-  const mood = pct >= 80 ? 'celebrate' : pct >= 50 ? 'happy' : 'oops', R = MS, seconds = Math.round(MS.active / 1000);
-  const missedQ = msQuestions(m).filter((x, i) => MS.res[i] === false && !MS.review && x[0].k !== 'write').slice(0, 6);
-  const star = on => `<svg viewBox="0 0 24 24" class="ms-star${on ? ' on' : ''}" aria-hidden="true"><path d="M12 3.6l2.5 5.2 5.7.8-4.1 4 1 5.7-5.1-2.7-5.1 2.7 1-5.7-4.1-4 5.7-.8z"/></svg>`;
+  const total = R.review ? R.S.length - 1 : msCount(R.m), correct = R.res.filter(x => x === true).length, pct = total ? Math.round(correct / total * 100) : 0;
+  const seconds = Math.round(R.active / 1000);
+  R.end = { total, correct, pct, seconds };
+  MS = null;
+  if (R.review) msSaveReview(R, correct, total);
+  else if (R.practice) saveSt(R, '', icon('check') + (R.preview ? ' Preview · nothing is saved' : ' Practice round · your score from before stays'));
+  else {
+    const args = [R.date, R.id, correct, total, R.missed.slice(), R.right.slice(), Math.max(seconds, 1)];
+    // What she wrote at the Writer's Desk goes with the result (her parents and the teacher see it).
+    const writing = Object.keys(R.wr || {}).map(n => Object.assign({ n: Number(n) }, R.wr[n]));
+    if (writing.length) args.push(writing);
+    msSave(R, args);
+  }
+  const list = R.review ? [] : msFixList(R.S, R.res, R.sorts, fixCap(pct / 100));
+  if (!list.length) return msFinish(R);
+  fixOffer({ n: list.length, title: R.m.kid || R.m.title, correct, total, skip: () => msFinish(R), go: () => {
+    MS = { fix: true, parent: R, list: list.length, marks: [], m: R.m, w: R.w, id: R.id, practice: R.practice, preview: R.preview, S: list.concat([{ t: 'finish', part: 4 }]), si: 0, res: [], missed: [], right: [],
+      active: 0, last: Date.now(), sub: {}, he: false, seed: (R.seed ^ 0x5bd1e995) >>> 0, guess: null };
+    msRender();
+  } });
+}
+// One gap of a text as a question of its own. own: only the sentence of the gap (and the one before a short one).
+function msGapItem(it, j, own){
+  const g = it.gaps[j];
+  let c = 0, q = it.t.replace(/\[(\d+)\]/g, () => { const k = c++; return k === j ? '___' : it.gaps[k].o[it.gaps[k].a]; });
+  if (own) {
+    const parts = (q.match(/[^.!?]+[.!?]*["”']?\s*/g) || [q]).reduce((a, p) => { if (a.length && /^[\s,;a-z]/.test(p)) a[a.length - 1] += p; else a.push(p); return a; }, []), k = parts.findIndex(p => p.indexOf('___') >= 0);
+    q = (k > 0 && parts[k].trim().split(/\s+/).length < 7 ? parts[k - 1] : '') + (parts[k] || q);
+    q = q.trim();
+  }
+  return { k: 'mc', q, o: g.o, a: g.a, why: g.why || '', he: g.he };
+}
+// A missed question as it comes back in the redo, or null when it does not. set: the words of a sort that were already right.
+function msFixItem(it, j, set){
+  if (it.k === 'write' || it.k === 'find') return null;
+  if (it.k === 'gaps') return msGapItem(it, j, true);
+  const bare = s => String(s || '').replace(/^["“]|["”]$/g, '');
+  if (it.k === 'spot' || it.k === 'teach') {
+    const w = (it.s.match(/\*(.*?)\*/) || [])[1];
+    if (!w || !it.fix || w === it.fix) return it;
+    return { k: 'mc', q: it.s.replace(/\*.*?\*/, '___'), o: [it.fix, w], a: 0, full: it.s.replace(/\*.*?\*/, it.fix), why: it.why, he: it.he };
+  }
+  if (it.k === 'tf' && !it.a && it.fix && /^["“].*["”]$/.test(it.q)) return { k: 'mc', ask: true, q: 'Which one is right?', o: [bare(it.fix), bare(it.q)], a: 0, full: bare(it.fix), why: it.why, he: it.he };
+  if (it.k === 'sort') return Object.assign({}, it, { set: set || {} });
+  return it;
+}
+// The second try has help: one wrong option fewer, the first word or letter in its place.
+function msFixAgain(it){
+  if ((it.k === 'mc' || it.k === 'hear') && it.o.length > 2) {
+    const out = it.o.findIndex((x, i) => i !== it.a);
+    return Object.assign({}, it, { o: it.o.filter((x, i) => i !== out), a: it.a - (out < it.a ? 1 : 0) });
+  }
+  if (it.k === 'type') return Object.assign({}, it, { hint: (it.hint ? it.hint + ' · ' : '') + 'It starts with "' + it.a[0].charAt(0) + '".' });
+  return it.k === 'build' || it.k === 'spell' ? Object.assign({}, it, { first: true }) : it;
+}
+// What comes back in the redo, in playing order: one miss of each step first, then the rest, up to cap.
+function msFixList(S, res, sorts, cap){
+  const first = [], rest = [], seen = {};
+  S.forEach(sc => {
+    if (sc.t !== 'q') return;
+    for (let j = 0; j < (sc.it.k === 'gaps' ? sc.it.gaps.length : 1); j++) {
+      const it = res[sc.q0 + j] === false && msFixItem(sc.it, j, (sorts || {})[sc.q0]), step = (sc.ctx || {}).step || '';
+      if (!it) continue;
+      (seen[step] ? rest : first).push({ t: 'q', part: 2, it, ctx: sc.ctx || {}, qn: sc.q0 + j });
+      seen[step] = true;
+    }
+  });
+  return first.concat(rest).slice(0, cap).sort((a, b) => a.qn - b.qn).map((x, i, all) => Object.assign(x, { q0: i, no: i }));
+}
+
+// The finish screen: the score of the first try, what was fixed (f: the redo, or nothing), the hook's answer, what comes back and
+// the dinner question.
+function msFinish(R, f){
+  const m = R.m, { total, correct, pct, seconds } = R.end, stars = 1 + (pct >= 80 ? 1 : 0) + (pct === 100 ? 1 : 0);
+  const missedQ = msQuestions(m).filter((x, i) => R.res[i] === false && !R.review && x[0].k !== 'write').slice(0, 6);
+  const star = k => `<svg viewBox="0 0 24 24" class="ms-star${stars > k ? ' on pop' : ''}" style="animation-delay:${.9 + k * .22}s" aria-hidden="true"><path d="M12 3.6l2.5 5.2 5.7.8-4.1 4 1 5.7-5.1-2.7-5.1 2.7 1-5.7-4.1-4 5.7-.8z"/></svg>`;
   const script = m.show ? `<details class="glass panel mdet"><summary><b>Read what you heard</b></summary><div class="mscript">${m.show.parts.map(p => p.lines.map(([w, t]) => `<div><b>${esc((m.show.names || {})[w] || w)}:</b> ${esc(t)}</div>`).join('')).join('<hr>')}</div></details>` : '';
+  endNow = R;
   app.innerHTML = `<div class="gscreen">
     <div class="result">
-      ${dash.pet ? petArt(dash.pet, mood, 'pet-img', { id: 'resultpet' }) : ''}
-      <div class="ms-stars" aria-label="${stars} of 3 stars">${star(stars >= 1)}${star(stars >= 2)}${star(stars >= 3)}</div>
-      <h1>${correct}/${total}</h1>
-      <h2>${pct === 100 ? 'Perfect mission!' : pct >= 80 ? 'Great job!' : pct >= 50 ? 'Nice work!' : 'Good try. Keep going!'}</h2>
-      <div class="saved wait" id="savest"><span class="mini-spin"></span>Saving…</div>
-      ${MS.review || MS.practice ? '' : `<div class="sub" style="font-size:13px">${pct}%${msShowClock() ? ' · ' + Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0') + ' minutes' : ''}</div>`}
+      ${dash.pet ? petArt(dash.pet, pct >= 80 ? 'celebrate' : 'happy', 'pet-img', { id: 'resultpet' }) : ''}
+      <div class="ms-stars" role="img" aria-label="${stars} of 3 stars">${star(0)}${star(1)}${star(2)}</div>
+      <h1 aria-label="${correct} of ${total}"><span id="endn">${correct}</span>/${total}</h1>
+      <h2>${pct === 100 ? 'Perfect mission!' : pct >= 80 ? 'Great job!' : pct >= 50 ? 'Nice work!' : 'Good try. Keep going!'}</h2>${fixPill(f)}
+      ${saveLine(R)}
+      ${R.review || R.practice ? '' : `<div class="sub" style="font-size:13px">${pct}%${msShowClock() ? ' · ' + Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0') + ' minutes' : ''}</div>`}
     </div>
-    ${m.hook && !MS.review ? `<div class="glass panel"><div class="label">The answer to our question</div><div style="font-weight:700;margin-top:6px">${msMark(m.hook.reveal)}</div>
-      ${MS.guess === m.hook.a ? '<div class="sub" style="color:#047857;margin-top:4px">You guessed it!</div>' : ''}</div>` : ''}
+    ${m.hook && !R.review ? `<div class="glass panel"><div class="label">The answer to our question</div><div style="font-weight:700;margin-top:6px">${msMark(m.hook.reveal)}</div>
+      ${R.guess === m.hook.a ? '<div class="sub" style="color:#047857;margin-top:4px">You guessed it!</div>' : ''}</div>` : ''}
     ${missedQ.length ? `<div class="glass panel"><div class="label">These come back in your Mission review</div><ul class="mmissed">${missedQ.map(([it, g]) => `<li>${esc(msShort(it, g))}</li>`).join('')}</ul></div>` : ''}
-    ${m.dinner && !MS.review && !MS.practice ? `<div class="today" style="padding:16px 18px"><div class="label" style="color:#3b3f55">Tonight's question at home</div><div style="font-weight:800;font-size:17px;margin-top:4px">${esc(m.dinner)}</div>
+    ${m.dinner && !R.review && !R.practice ? `<div class="today" style="padding:16px 18px"><div class="label" style="color:#3b3f55">Tonight's question at home</div><div style="font-weight:800;font-size:17px;margin-top:4px">${esc(m.dinner)}</div>
       <div class="sub" style="color:#3b3f55;font-size:13px">Your parents get it at 9 pm. Answer in English!</div></div>` : ''}
     ${script}
     <div class="stack" style="gap:10px"><button class="btn btn-primary btn-block" id="mshome">Back home</button></div>
   </div>`;
-  if (pct >= 80) confetti();
-  if (pct >= 80 && dash.pet && dash.pet.move) setTimeout(() => playMove(document.getElementById('resultpet'), dash.pet.move), 450);
-  document.getElementById('mshome').onclick = () => { MS = null; R.preview ? missionGallery() : renderDash(); };
-  if (R.review) return msSaveReview(R, correct, total);
-  if (R.practice) { const s = document.getElementById('savest'); s.className = 'saved'; s.innerHTML = icon('check') + (R.preview ? ' Preview · nothing is saved' : ' Practice round · your score from before stays'); MS = null; return; }
-  store.del(msKey());
-  const args = [R.date, R.id, correct, total, R.missed.slice(), R.right.slice(), Math.max(seconds, 1)];
-  // What she wrote at the Writer's Desk goes with the result (her parents and the teacher see it).
-  const writing = Object.keys(R.wr || {}).map(n => Object.assign({ n: Number(n) }, R.wr[n]));
-  if (writing.length) args.push(writing);
-  MS = null;
-  msSave(args);
+  window.scrollTo(0, 0);
+  document.getElementById('mshome').onclick = () => { R.preview ? missionGallery() : renderDash(); };
+  endPlay(R, { correct, stars, party: pct >= 80 || (f && f.marks.filter(Boolean).length === f.list) });
 }
 function msShort(it, g){
   if (it.k === 'gaps') return it.gaps[g].o[it.gaps[g].a] + ' · ' + (it.title || 'the text');
@@ -5416,20 +5847,28 @@ function msShort(it, g){
   const div = document.createElement('div'); div.innerHTML = a;
   return div.textContent.trim();
 }
-async function msSave(args){
-  const status = (cls, html) => { const el = document.getElementById('savest'); if (el) { el.className = 'saved ' + cls; el.innerHTML = html; } };
+// The mission on its way to the server (id and date): it is not opened again until the answer comes.
+let msSending = '';
+async function msSave(R, args){
+  const key = msKey(), clear = () => { msSending = ''; const p = store.get(key); if (p && p.id === args[1] && p.date === args[0]) store.del(key); };
+  msSending = args[1] + args[0];
   try {
     const wasOpen = !!dash.journey && dash.journey.gate.state === 'open';
     setDash(await call('apiMissionResult', session.name, session.pin, ...args));
     homeStale = true;
     const j = dash.journey;
-    status('', icon('check') + (lowKid() ? ' Saved' : ' Saved · +' + esc(dash.justEarned) + ' points'));
-    celebrate(dash.justEarned, j ? 'Station ' + Math.min(j.stations, j.goal) + ' of ' + j.goal + ' · ' + j.name : '');
-    if (j && !wasOpen && j.gate.state === 'open') setTimeout(() => toast('The gate to ' + j.gate.nextLabel + ' is open! Take the challenge on your map.'), 2300);
+    const pts = dash.justEarned;
+    clear();
+    saveSt(R, '', icon('check') + (lowKid() ? ' Saved' : ' Saved · +' + esc(pts) + ' points'));
+    endThen(R, () => celebrate(pts, j ? 'Station ' + Math.min(j.stations, j.goal) + ' of ' + j.goal + ' · ' + j.name : ''));
+    if (j && !wasOpen && j.gate.state === 'open') endThen(R, () => setTimeout(() => toast('The gate to ' + j.gate.nextLabel + ' is open! Take the challenge on your map.'), 2300));
   } catch(e){
-    if (e.app) { status('err', icon('warning') + ' ' + esc(e.message)); return; }
+    clear();
+    // Sent once already (the app closed before the answer came back): it is saved.
+    if (e.app && /already marked as done/.test(e.message)) return saveSt(R, '', icon('check') + ' Saved');
+    if (e.app) { saveSt(R, 'err', icon('warning') + ' ' + esc(e.message)); return; }
     queueResult({ fn: 'mission', args });
-    status('err', icon('wifi-slash') + ' Saved on this phone. It will sync when you are online.');
+    saveSt(R, 'err', icon('wifi-slash') + ' Saved on this phone. It will sync when you are online.');
   }
 }
 
@@ -5448,12 +5887,7 @@ async function startMissionReview(){
       const scr = msScreens(m).find(s => s.t === 'q' && s.q0 < Number(n) && s.q0 + (s.it.k === 'gaps' ? s.it.gaps.length : 1) >= Number(n));
       if (!scr) continue;
       let it = scr.it;
-      if (it.k === 'gaps') {
-        const j = Number(n) - 1 - scr.q0, g = it.gaps[j];
-        let c = 0;
-        const q = it.t.replace(/\[(\d+)\]/g, () => { const k = c++; return k === j ? '___' : it.gaps[k].o[it.gaps[k].a]; });
-        it = { k: 'mc', q, o: g.o, a: g.a, why: g.why || '', he: g.he };
-      }
+      if (it.k === 'gaps') it = msGapItem(it, Number(n) - 1 - scr.q0);
       S.push(Object.assign({}, scr, { it, m, id: mid, qn: Number(n) - 1 }));
     }
   } catch(e){ toast(e.message, true); return renderDash(); }
@@ -5462,14 +5896,14 @@ async function startMissionReview(){
   S.push({ t: 'finish', part: 4 });
   MS = { review: true, m: S[0].m, w: { level: dash.girl.levelLabel }, id: S[0].id, S, si: 0, res: [], missed: [], right: [], active: 0, last: Date.now(), sub: {}, he: false,
     seed: hashStr(session.name + ':review:' + dash.today), guess: null };
+  fbPreload();
   msClock();
   msRender();
 }
 async function msSaveReview(R, correct, total){
-  const status = (cls, html) => { const el = document.getElementById('savest'); if (el) { el.className = 'saved ' + cls; el.innerHTML = html; } };
+  const status = (cls, html) => saveSt(R, cls, html);
   const missed = [], right = [];
   R.S.forEach((s, i) => { if (s.t !== 'q') return; const id = 'x:' + s.id + ':' + (s.qn + 1); (R.res[i] ? right : missed).push(id); });
-  MS = null;
   try {
     setDash(await call('apiGameResult', session.name, session.pin, 'review', dash.girl.level, correct, total, missed, right, 0));
     homeStale = true;
@@ -5552,7 +5986,7 @@ async function previewMission(id, label){
   if (!m) return;
   const chat = await chatForMission(m.id);
   // The preview shows Say it again whenever the computer or phone can listen (grown-ups checking content).
-  MS = { m, w: { level: label }, id, date: 'preview', S: msAddSay(msAddChat(msScreens(m), chat), m, true), si: 0, res: [], missed: [], right: [], active: 0, last: Date.now(), sub: {}, he: false,
+  MS = { m, w: { level: label }, id, date: 'preview', S: msAddSay(msAddChat(msScreens(m), chat), m, true), si: 0, res: [], missed: [], right: [], active: 0, last: Date.now(), sub: {}, he: false, sorts: {},
     practice: true, preview: true, seed: hashStr('preview:' + id + ':' + Date.now()), guess: null, wr: {} };
   msClock();
   msRender();
@@ -10332,6 +10766,7 @@ function celebrate(pts, line){
 }
 
 function confetti(){
+  if (calmMotion()) return;
   const em = ['#8b8ffb', '#5eead4', '#f9a8d4', '#fdba74', '#c4b5fd', '#7dd3fc'];
   for (let i = 0; i < 34; i++) {
     const s = document.createElement('span');
