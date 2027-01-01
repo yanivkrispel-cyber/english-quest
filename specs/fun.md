@@ -14,6 +14,7 @@ leagues, a sad parrot, paid or random prizes, "only today", guilt for a missed d
 | Words, sentences, postcards, jokes | `docs/fun/bank.js` (`EQ_FUN`), checked by `node test/fun-check.js` |
 | The two games, the chest, the postcards | `docs/fun/play.js` (`FN`, one top-level name, its own CSS, classes `fn-`) |
 | The surprises of stage 2 | `docs/fun/extra.js` (`FX`, its own CSS, classes `fx-`) |
+| Stage 3: mysteries, radio shelf, gold stones, costume, month | `docs/fun/world.js` (`FW`, classes `fw-`), the stories in `docs/fun/mystery.js` (`EQ_MYST`), server `src/World.js` (`dash.world`) |
 | Loading, saving, the goal strip, entry points | `src/Index.html`: `loadFun`, `openFun`, `funSave`, `goalStrip`, `goalsRefresh`, `chestChip`, `homePills` |
 | Server | `src/Fun.js`: `apiFunResult`, `apiChestOpen`, `funInfo` (`dash.fun`), tab `Postcards`, column `Games.Score`; `node test/fun-sim.js` |
 | Voice | `tools/voice-list.js` lists every line; recorded as Achird under `docs/say/` |
@@ -73,12 +74,31 @@ A streak of three days or more that broke up to two weeks ago is asleep: three p
 call, at most once in two weeks, and when it is over nothing is said. The missed days are kept as one `Bonus` row without XP
 (`Kind = comeback`, `Ref = comeback:<first>:<last>`); `streakInfo` steps over them without counting them. Shown under the pet on Today and on finish screens.
 
+## Stage 3: a whole world
+
+**Detective Chacho** (A1 and A2, four episodes each). A story of about twelve short lines read by Chacho, three or more clues with a picture that stay in the
+notebook, three questions about what was just said, and one last question: who did it. Each wrong suspect gets a reason from the clues, and the answer always
+follows from them. Questions are retried until right; the first try counts (2 XP each). The next episode opens on the Sunday after one was solved; solved ones can be
+played again. Hebrew shows line by line on request. Play tab, card "Listen and solve". A new episode: add it to `mystery.js`, raise the number in `MYSTERIES`
+(`World.js`), `node test/fun-check.js`, record, `SAY_V` and `FUN_V`.
+
+**Radio shelf**: the shows of the listening missions a kid has finished, to hear again with the words and without questions. Nothing is saved.
+
+**Gold stones**: a finished station on the map opens a sheet with "Play for gold": the same mission without hints, Hebrew help or the words of a show. 85% right
+the first time turns the stone to gold (5 XP the first time only). Under that the stone simply waits. Not for writing missions.
+
+**Costume of the month**: any seven practice days in a month, in any order, open two Studio pieces in a pattern that the Studio does not have (`COSTUME_PAT`).
+Free and never sold. A month that was missed is not lost: after this month's costume, every seven more practice days give an earlier one.
+
+**The month**: on the Me tab the kid's own numbers, without a way to share. In the parents' area the same numbers as a picture with the first name only,
+made on the phone, and it goes only where the parent sends it.
+
 ## Who has it
 
 Kids with a level. Not the Nest, and not before the level test (`dash.fun` is null and nothing is drawn). XP: Crunch up to 10, Oops 2 per
-sentence and 5 for a clean round, inside the games' cap of 60 a day. Counted in the Pilot card as `crunch`, `oops`, `chest`, `versus`, `burst`, `twist` (the twist switched off).
+sentence and 5 for a clean round, inside the games' cap of 60 a day. Counted in the Pilot card as `crunch`, `oops`, `chest`, `versus`, `burst`, `twist` (the twist switched off), `gold`, `shelf`, `mystery`, `costume`, `month`.
 
 ## Checks
 
-`test/tablet.html?screen=crunch|crunch-play|oops|oops-pick|oops-done|chest|postcard|versus|versus-end|burst|comeback` (and `&phones`), `test/home-fit.html` (Today and Play).
+`test/tablet.html?screen=crunch|crunch-play|oops|oops-pick|oops-done|chest|postcard|versus|versus-end|burst|comeback|mystery|mystery-clue|mystery-who|mystery-end|shelf|station|gold-end|costume|costume-new|month|month-parent` (and `&phones`), `test/home-fit.html` (Today and Play).
 To measure after launch: rounds a kid plays after the mission, and how many come back the next day.

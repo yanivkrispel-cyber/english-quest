@@ -9,7 +9,7 @@ iframe{border:0;transform-origin:0 0}
 b{display:block;margin:4px 0}
 pre{white-space:pre-wrap;margin:12px 0 0}
 </style>
-<!-- The app on tablets (served by test/dev-server.js: http://localhost:8787/test/tablet.html?screen=today|journey|play|versus|versus-end|burst|comeback|crunch|crunch-play|oops|oops-pick|oops-done|chest|postcard|game|mission|answer|answer-wrong|redo|parent|parent-signin|parent-name|parent-family|parent-locked|parent-again|admin-signin|picker|signin|parent-he|nest-switch|nest-gate|nest-sleepy|nest|nest-meet|nest-phrase|nest-find|nest-move|nest-say|nest-done|nest-all|nest-living|nest-living-night|nest-living-many|nest-living-pet|gate|gate-type|talk-recast[&phones]).
+<!-- The app on tablets (served by test/dev-server.js: http://localhost:8787/test/tablet.html?screen=today|journey|play|versus|versus-end|burst|comeback|mystery|mystery-clue|mystery-who|mystery-end|shelf|station|gold-end|costume|costume-new|month|month-parent|crunch|crunch-play|oops|oops-pick|oops-done|chest|postcard|game|mission|answer|answer-wrong|redo|parent|parent-signin|parent-name|parent-family|parent-locked|parent-again|admin-signin|picker|signin|parent-he|nest-switch|nest-gate|nest-sleepy|nest|nest-meet|nest-phrase|nest-find|nest-move|nest-say|nest-done|nest-all|nest-living|nest-living-night|nest-living-many|nest-living-pet|gate|gate-type|talk-recast[&phones]).
      Each frame is the page size the tablet script picks, scaled to the real screen and drawn at 0.42. -->
 <div class="row" id="row"></div>
 <pre id="out">Loading…</pre>
@@ -45,6 +45,7 @@ async function show(f){
   else if (screen === 'parent-name') ev("pub = null; parentSignIn(null)");
   else if (screen === 'admin-signin') ev("adminSignIn(() => {})");
   else if (screen === 'parent-family') await ev("parent('g::246810', false, false)");
+  else if (screen === 'month-parent') { await ev("parent('g::246810', false, false)"); await new Promise(r => setTimeout(r, 1500)); ev("document.querySelector('[data-kidmonth]').click()"); await new Promise(r => setTimeout(r, 2500)); }
   else if (screen.startsWith('parent-') && screen !== 'parent-family' && screen !== 'parent-he') await ev("(async () => { const p = await call('apiParent', 'g::246810'); renderParent(await call('apiParent', p.token), p.token); if (" + (screen === 'parent-again') + ") askCode(p.token); })()");
   // Privacy and safety (specs/store-readiness.md): join = the sign-up notice (details open); family = the Hebrew parents' area
   // (dev family code 246810: the re-consent card, then &to=<element id> scrolls to frcard, pvcard or a kid's card).
@@ -108,6 +109,20 @@ async function show(f){
     if (/^versus/.test(screen)) { await ev("startGame('chacho')"); if (screen === 'versus-end') ev("FX.botEnd({ game: 'chacho', correct: 5, total: 8, pct: .6, keep: [], missed: ['x'] }, { me: 5, he: 4, done: 8 })"); }
     if (screen === 'burst') { await ev('loadFun()'); await ev("startGame('match')"); ev("FX.show(EQ_FUN.bursts.low[0], () => {}, () => {})"); }
     if (screen === 'comeback') ev('dash.stats.streak = 0; dash.comeback = { days: 12, have: 1, need: 3 }; dashTab = "today"; renderDash()');
+    // Stage 3: the mystery series (list, a clue, the suspects, solved), the radio shelf, a stone's sheet, the gold screen, the costume and the month.
+    if (/^(mystery|shelf|station|gold|costume|month)/.test(screen) && screen !== 'month-parent') {
+      await ev('loadFun()');
+      await ev("call('apiMissionResult', session.name, session.pin, dash.today, 'a2l01', 9, 11, [], [], 200).then(setDash).catch(() => {})");
+      ev("call = (real => (fn, ...a) => /Mystery|Gold/.test(fn) ? Promise.resolve(dash) : fn === 'apiCostumeOpen' ? Promise.resolve(Object.assign({}, dash, { newCostume: { m: '2027-01', name: 'Snow Explorer', wear: dash.world.costume.wear } })) : real(fn, ...a))(call)");
+      ev("dash.world.shelf = ['a2l01']");
+      if (/^mystery/.test(screen)) await ev('FW.mystery()');
+      if (/^mystery-/.test(screen)) { ev('FW._.play(EQ_MYST.a2[1])'); ev(`FW._.go(x => ${screen === 'mystery-clue' ? 'x.clue' : screen === 'mystery-who' ? 'x.who' : 'false'})`); }
+      if (screen === 'shelf') await ev('FW.shelf()');
+      if (screen === 'station') ev("dashTab = 'journey'; renderDash(); dash.journey.done[0] = { s: 'listening', p: 82, m: 'a2l01' }; FW.station(0)");
+      if (screen === 'gold-end') ev("FW.goldEnd({ id: 'a2l01', m: { type: 'listening' }, end: { correct: 10, total: 11, pct: 91 } })");
+      if (/^costume/.test(screen)) { ev("dash.world.costume.days = 7; dash.world.costume.ready = dash.world.costume.m; dash.world.costume.readyName = dash.world.costume.name; dash.world.costume.readyWear = dash.world.costume.wear; dashTab = 'pet'; renderDash()"); if (screen === 'costume-new') ev("document.getElementById('fwopen').click()"); else ev("document.getElementById('fwcos').scrollIntoView({ block: 'center' })"); }
+      if (screen === 'month') ev('FW._.month()');
+    }
     // The gate from the held-out bank (gate: the first question, gate-type: the last one, Type it), and a Talk recast.
     if (screen === 'gate' || screen === 'gate-type') {
       await ev("dash.journey.gate.state = 'open'; startGate()");

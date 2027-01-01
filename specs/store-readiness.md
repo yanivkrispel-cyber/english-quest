@@ -98,7 +98,7 @@ What a kid wrote at the Writer's Desk is kept a year (`retentionSweep`).
 - Activity: tasks and missions with scores and time spent, game rounds (with the ids of the items missed and answered right,
   for the review and the item stats), items for review, gate challenges (with their item ids),
   level tests, duels and their answers, duo streaks, the postcards from Chacho's chest (tab `Postcards`: the day, the number, when it was
-  opened; specs/fun.md, free and never random), the missed days a comeback quest closed (a bonus row without XP), shop purchases (coins), what the pet wears, saved words, bonus XP.
+  opened; specs/fun.md, free and never random), the missed days a comeback quest closed (a bonus row without XP), missions replayed for gold and mysteries solved (rows in Games with the score), the costumes of the month (rows in Shop with price 0; free, earned by practice days, never random), shop purchases (coins), what the pet wears, saved words, bonus XP.
   Chacho's Nest: the day played and, for each word of the day, whether it was found on the first try (Log.Detail, for the
   review days); deleted with the kid's Log rows. Today's Nest screen time (`Girls.NestTime`: a date and a number of seconds,
   overwritten each day). The parents' weekly sentence (`src/Learned.js`) is computed from these rows on every read; nothing
@@ -133,7 +133,8 @@ first-run tour (`eq_tour_<kid>`). Chacho's
 Nest also keeps, on the phone only: how many times each game was played (Chacho shows a new game first), the microphone
 choice, the kid's last 12 colored pictures (which colors went where; no drawing, photo or sound), and the sticker book
 (`docs/nest/stickers.js`): which stickers the kid has already seen pop (word ids, `eq_nest_stickers_<kid>`) and the
-free page (the place and up to 40 stickers with their spots, `eq_nest_board_<kid>`). The parents' weekly postcard is
+free page (the place and up to 40 stickers with their spots, `eq_nest_board_<kid>`). The month picture (`docs/fun/world.js`: first name, pet and the month's
+numbers) is drawn on the phone in the parents' area and leaves it only when a parent shares or saves it. The parents' weekly postcard is
 drawn on the phone from the parents' view data and leaves the phone only when a parent shares or saves it from the
 parents' area (behind the parents' code); nothing new is stored on the server. Chacho's arcade (stage C) keeps today's date and the
 seconds played on the phone (`eq_nest_arc_<kid>`), and the server keeps one number the parent sets, the arcade minutes a day

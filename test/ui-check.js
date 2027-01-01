@@ -21,6 +21,9 @@ scripts.forEach((code, i) => {
     seen[name] = true;
   }
 });
+// The server files share one global scope too: a second function with the same name silently wins (practiceDays broke the duo streaks).
+{ const fs = require('fs'), dir = require('path').join(__dirname, '..', 'src'), at = {};
+  fs.readdirSync(dir).filter(f => /\.js$/.test(f)).forEach(f => { for (const m of fs.readFileSync(dir + '/' + f, 'utf8').matchAll(/^(?:function|var) ([A-Za-z0-9_$]+)/gm)) { if (at[m[1]]) errors.push('server: ' + m[1] + ' is in ' + at[m[1]] + ' and in ' + f); at[m[1]] = f; } }); }
 // The cut icon fonts (tools/icon_subset.js) must hold every icon the app asks for.
 { const r = require('../tools/icon_subset.js').check(); r.bad.forEach(b => errors.push('icon font: ' + b + ' is missing (run node tools/icon_subset.js, then node build-pages.js)')); }
 let iconBtns = 0;

@@ -25,7 +25,8 @@ The cards, most urgent first (at most five; the last games card always stays):
    streaks are chips in its header (`data-duofocus`).
 6. The team quest of that duo (`questCard`): a ring, the score of each kid, the reward, the quest's game
 7. Review, when there is something to review (Mission review, My words)
-8. Last games: an invite I sent, the last results with Rematch, Tug of War, Helper stars
+8. Listen and solve (`storyCard`, specs/fun.md): Detective Chacho and the radio shelf. A case that is open goes before the duo streak (5)
+9. Last games: an invite I sent, the last results with Rematch, Tug of War, Helper stars
 
 Only the first card gets `.btn-primary`: cards write `btn-main`, and `playStage` turns it into `btn-primary` on the
 first card and `btn-glass` on the others (design.md: one primary button per screen).

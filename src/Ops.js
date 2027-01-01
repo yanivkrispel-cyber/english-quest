@@ -12,12 +12,12 @@
 // - sheetSafe: the guard against formulas in text copied into the Google Sheet (cfWriteSheets in Relay.js).
 
 // The parts of the app the phone counts (useNote in Index.html sends these ids).
-var USE_FEATURES = { mission: 'Mission', review: 'Mission review', game: 'Games', crunch: 'Crunch Time', oops: 'Oops, Chacho!', chest: 'Chest and postcards', versus: 'Against Chacho', burst: 'Chacho bursts in', twist: 'Twist of the day switched off', talk: 'Talk with Chacho', duel: 'Word Duel',
+var USE_FEATURES = { mission: 'Mission', review: 'Mission review', game: 'Games', crunch: 'Crunch Time', oops: 'Oops, Chacho!', chest: 'Chest and postcards', versus: 'Against Chacho', burst: 'Chacho bursts in', twist: 'Twist of the day switched off', gold: 'Gold stones', shelf: 'Radio shelf', mystery: 'Mystery series', costume: 'Costume of the month', month: 'Month card', talk: 'Talk with Chacho', duel: 'Word Duel',
   boss: 'Boss Battle', talktap: 'Talk & Tap', tug: 'Tug of War', shop: 'Shop', studio: 'Studio', words: 'My words',
   journey: 'Journey tab', play: 'Play tab', pet: 'Pet tab', me: 'Me tab', test: 'Level test', gate: 'Gate challenge',
   nest: 'Nest lesson', playground: 'Nest playground' };
 // Calls whose first argument is the kid's name and that check her PIN: only these carry her counts.
-var USE_CALLS = { apiDashboard: 1, apiGameResult: 1, apiFunResult: 1, apiChestOpen: 1, apiMissionResult: 1, apiChatResult: 1, apiNestResult: 1, apiShop: 1 };
+var USE_CALLS = { apiDashboard: 1, apiGameResult: 1, apiFunResult: 1, apiChestOpen: 1, apiGoldResult: 1, apiMysteryResult: 1, apiCostumeOpen: 1, apiMissionResult: 1, apiChatResult: 1, apiNestResult: 1, apiShop: 1 };
 var OPS = { errKeepDays: 30, errPerDay: 300, queueMax: 2000, healthHours: 30, warnShare: 0.6 };
 // The pilot's written gate (specs/pilot.md): checked in the window from..to. At least week4Share% of the kids practise on
 // week4Days days or more in their fourth week, and the parents' NPS (from the Feedback stars) is at least nps.
@@ -195,7 +195,7 @@ function apiHealth(pin) {
 // ---------- The pilot's measures (the admin's Pilot card) ----------
 
 // Days with practice per kid: a task or mission (Log), a game round (Games), a talk with Chacho (Chats).
-function practiceDays() {
+function practiceDaysAll() {
   var active = {};
   var add = function (name, d) { d = String(d || '').slice(0, 10); if (name && d) (active[name] = active[name] || {})[d] = 1; };
   readTable('Log').forEach(function (l) { add(l.Girl, l.DoneOn || l.Date); });
@@ -212,7 +212,7 @@ function pilotStarts() {
 }
 
 function pilotMeasure() {
-  var t = today(), active = practiceDays(), kids = pilotStarts();
+  var t = today(), active = practiceDaysAll(), kids = pilotStarts();
   var count = function (k, a, b) { return Object.keys(active[k.name] || {}).filter(function (d) { return d >= a && d <= b; }).length; };
   var any = function (k, a, b) { return count(k, a, b) > 0; };
 

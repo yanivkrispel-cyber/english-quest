@@ -47,7 +47,8 @@ notifications, and reward points.
 - Streak, weekly ring, average score, rewards ladder, word of the day.
 - **The fun layer** (spec: `specs/fun.md`): Crunch Time (match pairs in 45 seconds, or calm without a clock), Oops, Chacho! (find the word he
   mixed up), and three small goals a day that open Chacho's chest with a postcard for the album. Also: a round against Chacho when no friend is online, a silly
-  twist every day, Chacho bursting in with a joke, and a comeback quest (three practices wake up a lost streak, free).
+  twist every day, Chacho bursting in with a joke, and a comeback quest (three practices wake up a lost streak, free). And a world around the lessons: Detective Chacho's mystery series (A1, A2),
+  a radio shelf of finished shows, gold stones on the map (a mission again without hints), a costume every month for seven practice days, and the month in numbers.
 - **Exercise feel** (spec: `specs/exercise-feel.md`): after every answer in missions and solo games a sheet with Chacho, the right
   answer and the reason; one progress bar; a line for 3, 5 and 10 in a row; and "Fix your mistakes" at the end, which never
   changes the score.

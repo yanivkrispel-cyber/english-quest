@@ -20,8 +20,8 @@ A sign-in opens on Today; a game, the shop, a talk or the map goes back to the t
 | Today | `homeTop` (face, greeting, "98 coins" in words, refresh), `petHero` (the pet, its line, XP to grow or "Growing" for A1/A2, and the streak in words: `streakLine`, "3 days in a row"), `todayMain` (one Start under the mission's kids' title; done or no task says so, with one "Catch up a day" when days were missed), `homePills` (Talk with Chacho, and an invite or Chacho's chest, specs/fun.md) |
 | Journey | the map (`renderMap`), now a tab: no back button |
 | Play | one screen since 2026-10-29 (`specs/play-tab.md`): friends, the stage (invites, duo streak, team quest, review, last games; swiped sideways), the four games |
-| Pet | the pet card (wardrobe, change pet, a warm-up game) and the shop card |
-| Me | name and level, switch player (`#logout`), the week ring and stats (days in a row, points, average), the progress check, reminders, this week (one "Still open" chip on the latest missed day), rewards, Hebrew help (`heCard`), word of the day |
+| Pet | the pet card (wardrobe, change pet, a warm-up game), the costume of the month (specs/fun.md) and the shop card |
+| Me | name and level, switch player (`#logout`), the week ring and stats (days in a row, points, average), the progress check, reminders, this week (one "Still open" chip on the latest missed day), rewards, the month in numbers (specs/fun.md), Hebrew help (`heCard`), word of the day |
 
 Dots on the bar: Play when an invite, a challenge, a live game or a duo request waits; Me when the progress check
 is due.

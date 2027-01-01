@@ -103,6 +103,44 @@ ck('against Chacho: saved like a game', r.gameXp === 12 && r.games.todayRounds =
   [25, 26, 27].forEach(n => mission(d2 + n)); ck('a long break: no quest, no reproach', C(d2 + 50).comeback === null);
 }
 
+// Stage 3 (src/World.js): gold stones, the mystery series, the costume of the month, the month.
+{ const day = n => run("addDays('2027-08-01'," + n + ")"), at3 = n => { ctx.__day = day(n); run('clearCache()'); };
+  const X = (f, ...a) => run(f + "('Aviv','" + PIN + "'" + a.map(x => ',' + JSON.stringify(x)).join('') + ')');
+  const mission = (n, id) => run("appendRow('Log', { Timestamp: new Date(), Girl: 'Aviv', Date: '" + day(n) + "', DoneOn: '" + day(n) + "', Section: 'listening', Level: 'a2', Title: 'x', Correct: 8, Total: 10, Percent: 80, Points: 10, Mission: '" + id + "' })");
+  run("WORLD.from = '2027-06'"); // the tests above practiced in the months before
+  at3(0); X('apiSetPet', 'cat', 'Mochi'); mission(0, 'a2l01'); run('clearCache()'); r = D();
+  ck('the shelf has the show she heard', r.world.shelf[0] === 'a2l01' && r.journey.done.some(x => x.m === 'a2l01'));
+  bad('no gold for a mission she has not finished', "apiGoldResult('Aviv','" + PIN + "','a2g09',9,10)");
+  r = X('apiGoldResult', 'a2l01', 8, 10); ck('80% is not gold', r.world.gold.length === 0 && r.gameXp === 0);
+  r = X('apiGoldResult', 'a2l01', 9, 10, 'save-gold-1'); ck('90% is gold', r.world.gold[0] === 'a2l01' && r.gameXp === 5);
+  const n0 = rows('Games').length; X('apiGoldResult', 'a2l01', 9, 10, 'save-gold-1'); ck('the same result again counts once', rows('Games').length === n0);
+  r = X('apiGoldResult', 'a2l01', 10, 10); ck('XP only the first time', r.gameXp === 0);
+  ck('gold runs stay out of the item statistics', !run('JSON.stringify(itemStats(99, 1))').includes('gold:'));
+  ck('the first episode is open', r.world.mystery.next === 'a2-1' && !r.world.mystery.solved.length);
+  bad('the second is not', "apiMysteryResult('Aviv','" + PIN + "','a2-2',4,5)"); bad('another level is not', "apiMysteryResult('Aviv','" + PIN + "','a1-1',4,5)");
+  r = X('apiMysteryResult', 'a2-1', 4, 5); ck('solved; the next opens on Sunday', r.world.mystery.solved[0] === 'a2-1' && r.world.mystery.next === null && run("new Date('" + r.world.mystery.opens + "T12:00:00').getDay()") === 0 && r.gameXp === 8, r.world.mystery.opens);
+  X('apiMysteryResult', 'a2-1', 5, 5); at3(7); r = D(); ck('playing it again does not move the next one', r.world.mystery.next === 'a2-2');
+  // August: one day so far (the 1st); seven days bring the costume, fourteen one that was missed.
+  ck('one practice day', r.world.costume.days === 1 && r.world.costume.m === '2027-08' && !r.world.costume.ready && r.world.costume.missed === 2, JSON.stringify(r.world.costume));
+  bad('no costume yet', "apiCostumeOpen('Aviv','" + PIN + "','2027-08')");
+  for (let n = 1; n < 7; n++) mission(n, 'a2g0' + n); run('clearCache()'); r = D();
+  ck('seven days: the costume waits', r.world.costume.ready === '2027-08' && r.world.costume.days === 7);
+  const coins = r.coins; bad('only the one that waits', "apiCostumeOpen('Aviv','" + PIN + "','2027-01')");
+  r = X('apiCostumeOpen', '2027-08'); ck('opened, free, and worn', r.newCostume.name === 'Sun Chaser' && r.world.costume.got && !r.world.costume.ready && r.coins === coins && r.pet.wear.some(w => w.includes('suns')), JSON.stringify(r.pet.wear));
+  const s0 = rows('Shop').length; X('apiCostumeOpen', '2027-08'); ck('a lost answer: nothing is added twice', rows('Shop').length === s0);
+  for (let n = 7; n < 14; n++) mission(n, 'a2g1' + n); at3(13); r = D(); ck('fourteen days bring an old one', r.world.costume.ready === '2027-06' && r.world.costume.readyName === 'Ice Cream Star');
+  r = X('apiCostumeOpen', '2027-06'); ck('and it is hers', !r.world.costume.ready && r.world.costume.missed === 1);
+  ck('a costume is not in the receipts', !run("JSON.stringify(shopBought(kidRows('Shop','Aviv'), 9))").includes('suns'));
+  const mo = r.world.months[0]; ck('the month', mo.m === '2027-08' && mo.days === 14 && mo.best === 14 && mo.gold === 1 && mo.mysteries === 1 && mo.missions === 14, JSON.stringify(mo));
+  at3(32); r = D(); ck('in September: August is the month before, September has nothing yet', r.world.months.length === 1 && r.world.months[0].m === '2027-08');
+  // Earned on the last days of a month and not opened: it waits, and it does not use up the new month's one.
+  for (let n = 33; n < 40; n++) mission(n, 'a2g2' + n); at3(61); r = D();
+  ck('earned in September, still waiting in October', r.world.costume.m === '2027-10' && r.world.costume.ready === '2027-09', JSON.stringify(r.world.costume));
+  r = X('apiCostumeOpen', '2027-09'); ck('opened in October', !r.world.costume.ready && !r.world.costume.got);
+  for (let n = 61; n < 68; n++) mission(n, 'a2g3' + n); at3(68); r = D(); ck('and October has its own', r.world.costume.ready === '2027-10'); at3(32);
+  ck('the parents see it', run("JSON.stringify(buildDashboard(findGirl('Aviv')).world.months.filter(function (m) { return m.m === '2027-08'; })[0].days)") === '14');
+}
+
 // Nest kids have none of it; deleting a kid takes the postcards too.
 run("appendRow('Girls', { Name: 'Mia', Age: 4, PIN: '5151', Level: 'nest', Redeemed: 0, Color: '#f472b6', Group: defaultGroupId() })");
 ck('a Nest kid has no goals', run("apiDashboard('Mia','5151')").fun === null);

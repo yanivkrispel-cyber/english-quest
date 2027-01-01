@@ -358,7 +358,8 @@ function shopView(kid) {
 
 // The last purchases, newest first (the shop's receipt and the parent view).
 function shopBought(rows, n) {
-  return rows.slice(-n).reverse().map(function (r) {
+  // A costume of the month is not a purchase (src/World.js).
+  return rows.filter(function (r) { return String(r.Sentence || '').indexOf('Costume: ') !== 0; }).slice(-n).reverse().map(function (r) {
     var id = String(r.Item), it = shopItem(id), d = id.charAt(0) === '~' ? designFromToken(id) : null;
     return { id: id, name: d ? designText(d.spec) : it ? it.name : id, paid: Number(r.Paid) || 0, price: Number(r.Price) || 0,
       date: r.Date, sentence: String(r.Sentence || ''), manners: Number(r.Manners) || 0, design: !!d, perfect: !!(d && d.perfect) };

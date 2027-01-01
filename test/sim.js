@@ -66,7 +66,7 @@ if (PLATFORM_MODE) {
 }
 vm.createContext(ctx);
 const strict = PLATFORM_MODE ? '"use strict";' : '';
-for (const f of ['Catalog.js', 'Code.js', 'Auth.js', 'Push.js', 'Duels.js', 'Duos.js', 'Shop.js', 'MissionIndex.js', 'Missions.js', 'Pilot.js', 'Chat.js', 'Audit.js', 'Nest.js', 'NestIndex.js', 'Learned.js', 'Relay.js', 'Admin.js', 'Privacy.js', 'Safety.js', 'Ops.js', 'Fun.js']) if (f !== 'NestIndex.js' || fs.existsSync('src/' + f)) vm.runInContext(strict + fs.readFileSync('src/' + f, 'utf8'), ctx, { filename: f });
+for (const f of ['Catalog.js', 'Code.js', 'Auth.js', 'Push.js', 'Duels.js', 'Duos.js', 'Shop.js', 'MissionIndex.js', 'Missions.js', 'Pilot.js', 'Chat.js', 'Audit.js', 'Nest.js', 'NestIndex.js', 'Learned.js', 'Relay.js', 'Admin.js', 'Privacy.js', 'Safety.js', 'Ops.js', 'Fun.js', 'World.js']) if (f !== 'NestIndex.js' || fs.existsSync('src/' + f)) vm.runInContext(strict + fs.readFileSync('src/' + f, 'utf8'), ctx, { filename: f });
 if (PLATFORM_MODE) vm.runInContext(fs.readFileSync('platform/overrides.js', 'utf8'), ctx, { filename: 'overrides.js' });
 // Each call is a fresh request: per-request table memo resets, CacheService persists.
 // The scenarios send many invites in one real hour: the hourly limit on invites (Safety.js contactLimit) is reset before
@@ -692,7 +692,7 @@ T = run("apiTugSave('Aviv','2694','Ziv','4821',{correct:5,total:8,missed:['m:b1:
 console.log('tug saved:', T.xp, T.mateXp, '(expect 20 and 22) | rows', rowsOf('Aviv', 'tug').join(), '|', rowsOf('Ziv', 'tug').join(), '| review', /m:b1:x2\|1/.test((sheets.Review.rows.find(r => r[0] === 'Aviv') || [])[1]));
 T = run("apiTugSave('Aviv','2694','','',{correct:3,total:4},null)");
 console.log('tug as a guest:', T.xp, T.mateXp, '(expect 6 and null) | rows', rowsOf('Aviv', 'tug').length);
-console.log('tug counts for the duo streak:', run("practiceDays('Ziv')['" + ctx.__day + "']") === true);
+{ const ok = run("practiceDays('Ziv')['" + ctx.__day + "']") === true; console.log('tug counts for the duo streak:', ok); if (!ok) process.exitCode = 1; }
 }
 
 // ---- play together, phase 4: Talk & Tap ----
@@ -747,7 +747,7 @@ call_('apiDuelFinish', 'Ron', V.code, { correct: 2, total: 2, ms: 60000, track: 
 clockShift += 400000;
 P = call_('apiDuelPoll', 'Ron', V.code, null);
 console.log('partner left:', P.state, P.winner, '| team', P.team, '| live games on the home screen:', call_('apiDuelHome', 'Ron').playing.length);
-console.log('talk counts for the duo streak:', run("practiceDays('Ziv')['" + ctx.__day + "']") === true);
+{ const ok = run("practiceDays('Ziv')['" + ctx.__day + "']") === true; console.log('talk counts for the duo streak:', ok); if (!ok) process.exitCode = 1; }
 
 // A kid who stops before picking anything gets the team's words, but no together bonus
 nextDay();

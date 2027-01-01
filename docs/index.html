@@ -914,6 +914,10 @@ html.kbd textarea.mtype.mwta{height:max(3.2em,min(7.4em,calc(var(--vvh,600px) - 
   box-shadow:0 10px 14px -8px rgba(60,58,105,.45),inset 0 -5px 8px rgba(118,108,165,.2),inset 0 5px 8px rgba(255,255,255,.95)}
 .mnode.done{color:#fff;font-size:20px;cursor:pointer;background:linear-gradient(145deg,var(--wa),var(--wb));
   box-shadow:0 12px 16px -8px var(--wb),inset 0 -5px 9px rgba(0,0,0,.2),inset 0 5px 9px rgba(255,255,255,.5);transition:transform .22s var(--clay-spring)}
+.mnode.gold,.fw-stone.gold{background:linear-gradient(145deg,#ffe9a3,#f2b632);box-shadow:inset 0 3px 4px rgba(255,255,255,.85),inset 0 -5px 7px rgba(150,90,0,.35),0 8px 14px -6px rgba(150,90,0,.6),0 0 0 4px #fff3c9}
+.fw-stone{width:84px;height:84px;border-radius:50%;display:grid;place-items:center;font-size:38px;color:#fff;background:linear-gradient(145deg,#a5b4fc,#6366f1);box-shadow:inset 0 3px 4px rgba(255,255,255,.6),inset 0 -6px 8px rgba(40,40,90,.3),0 12px 20px -10px rgba(40,40,90,.6)}
+.fw-stone.big{width:128px;height:128px;font-size:58px}
+.fw-stone .cicon{width:60%;height:60%;object-fit:contain}
 .mnode.done:active,.mnode.cur:active{transform:scale(.92,.86)}
 .mnode.clay .cicon{width:34px;height:34px;object-fit:contain;filter:drop-shadow(0 2px 2px rgba(0,0,0,.2))}
 .mnode.cur{width:62px;height:62px;margin:-31px 0 0 -31px;color:var(--wb);font-size:20px;background:#fff;cursor:pointer;
@@ -1489,6 +1493,10 @@ html:has(.tabbar) .netbar:not(.upd){bottom:calc(88px + env(safe-area-inset-botto
 .vs2 .pa,.vs2 .duel-av{width:clamp(70px,13vh,110px);height:clamp(70px,13vh,110px);font-size:34px;filter:drop-shadow(0 10px 10px rgba(38,40,80,.2))}
 .vs2 b{font-size:22px;color:var(--faint)}
 .spot .chip{flex:none;white-space:nowrap}
+.storybig{flex:0 1 150px;min-height:0;object-fit:contain;align-self:center}
+.storymini{width:52px;height:52px;object-fit:contain;flex:none}
+@media (min-height:741px){.storymini:not(.on){display:none}}
+@media (max-height:740px){.storybig{display:none}}
 .spot button.chip{font:inherit;font-size:13px;font-weight:700;cursor:pointer}
 .spot .flamerow{margin-bottom:14px}
 .spot .flamerow .duopet{width:clamp(64px,12vh,100px);height:clamp(64px,12vh,100px)}
@@ -1952,7 +1960,7 @@ const store = {
 // The server is /api on this site (Cloudflare, specs/cloudflare.md). The old GitHub Pages address still calls Apps Script,
 // which passes the call on (src/Relay.js).
 // This copy of the app; the server can ask an older one to update (Settings.MinApp, src/Code.js doPost).
-const APP_V = '2027.01.03';
+const APP_V = '2027.01.04';
 const API_URL = /github.io$/.test(location.hostname) ? 'https:' + '/' + '/script.google.com/macros/s/AKfycbzN95JPrZcVFtwOc5yYpZLEh5fhySlDWHim1wAF_-3kdQpij1s6g4-ixld8NgK27HNI3w/exec' : '/api';
 // Every server call has a time limit (a stuck call never leaves a spinner turning), calls that only read
 // get one quiet second try, and errors from Google itself (not the app's own checks, like "Wrong PIN") read
@@ -1963,7 +1971,7 @@ const OPEN_CALLS = { apiDashboard: 1, apiParent: 1 };
 // Feature use (src/Ops.js, specs/pilot.md): which parts of the app the kid opened today, counted on the phone and sent with
 // her next call that checks her PIN (no call of its own, nothing third party). eq_use = { k: name, d: { day: { feature: n } } }.
 const USE_CALLS = { apiDashboard: 1, apiGameResult: 1, apiMissionResult: 1, apiChatResult: 1, apiNestResult: 1, apiShop: 1, apiFunResult: 1, apiChestOpen: 1 };
-const USE_IDS = 'mission review game crunch oops chest versus burst twist talk duel boss talktap tug shop studio words journey play pet me test gate nest playground'.split(' ');
+const USE_IDS = 'mission review game crunch oops chest versus burst twist gold shelf mystery costume month talk duel boss talktap tug shop studio words journey play pet me test gate nest playground'.split(' ');
 const dayIL = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Jerusalem' });
 function useNote(f){
   if (!session || !session.name || !USE_IDS.includes(f)) return;
@@ -2127,7 +2135,7 @@ document.addEventListener('keydown', e => {
 // A1 and A2 kids see a small Hebrew line under titles, instructions, game rules and messages (dash.girl.he: Girls.Hebrew,
 // on by itself for A1 and A2; a parent or the kid in Me turns it on or off). Never for the English being learned, only
 // for the words around it. Before a sign-in (the wait screen, the offline bar) the last kid's choice on this phone counts.
-function heOn(){ return dash && dash.girl ? !!dash.girl.he : !!store.get('eq_he'); }
+function heOn(){ if (MS && MS.gold) return false; return dash && dash.girl ? !!dash.girl.he : !!store.get('eq_he'); }
 // No point or XP numbers for A1 and A2 kids (finding 11): the pet grows and the coins count; parents still see the numbers.
 const lowKid = () => !!(dash && dash.girl && ['a1', 'a2'].indexOf(dash.girl.level) >= 0);
 function heLine(he, cls){ return he && heOn() ? `<span class="khe${cls ? ' ' + cls : ''}" dir="rtl" lang="he">${msHe(he)}</span>` : ''; }
@@ -2810,12 +2818,33 @@ const rayPath = (x, y, R, n, inner, turn) => 'M' + Array.from({ length: n * 2 },
   const t = (k / (n * 2)) * Math.PI * 2 - Math.PI / 2 + (turn || 0), r = k % 2 ? R * inner : R;
   return n1(x + Math.cos(t) * r) + ' ' + n1(y + Math.sin(t) * r);
 }).join('L') + 'Z';
+// Drawn in a box of -10..10 with M, L, C and Z only (every number is half of an x y pair): [path, color or '' for the pattern's own].
+const COSTUME_PAT = (() => {
+  const c = (x, y, r) => { const k = r * .552, p = (a, b) => (x + a).toFixed(1) + ' ' + (y + b).toFixed(1); return `M${p(r, 0)}C${p(r, k)} ${p(k, r)} ${p(0, r)}C${p(-k, r)} ${p(-r, k)} ${p(-r, 0)}C${p(-r, -k)} ${p(-k, -r)} ${p(0, -r)}C${p(k, -r)} ${p(r, -k)} ${p(r, 0)}Z`; };
+  return {
+    snowmen: [[c(0, 5, 6), ''], [c(0, -5, 4.4), ''], [c(-1.6, -5.8, .8), '#3b3f55'], [c(1.6, -5.8, .8), '#3b3f55'], ['M0 -4.6L4 -3.6L0 -3Z', '#f5892a'], [c(0, 3.6, .8), '#3b3f55'], [c(0, 6.6, .8), '#3b3f55']],
+    raindrops: [['M0 -10C3 -4 7 0 7 4C7 8 4 10 0 10C-4 10 -7 8 -7 4C-7 0 -3 -4 0 -10Z', '']],
+    kites: [['M0 -10L7 -2L0 6L-7 -2Z', ''], ['M0 -10L7 -2L0 -2Z', '#ffd34d'], ['M0 6L2 8L0 10L-2 8Z', '#ffd34d']],
+    leaves: [['M-7 8C-10 -4 0 -10 9 -9C10 2 4 10 -7 8Z', ''], ['M-8 9L6 -6L7 -5L-6 9Z', '#eafbe0']],
+    strawberries: [['M0 10C-6 7 -9 0 -7 -4C-5 -7 5 -7 7 -4C9 0 6 7 0 10Z', ''], ['M-6 -6L0 -3L6 -6L3 -9L0 -8L-3 -9Z', '#3fa34d'], [c(-3, 0, .8), '#ffe9a3'], [c(3, 0, .8), '#ffe9a3'], [c(0, 4, .8), '#ffe9a3']],
+    'ice creams': [['M-5 0L5 0L0 10Z', '#e0a04e'], [c(0, -4, 6), '']],
+    fish: [['M-9 0C-5 -7 3 -7 6 0C3 7 -5 7 -9 0Z', ''], ['M4 0L10 -5L10 5Z', ''], [c(-4.5, -1.2, 1.1), '#1c1e2b']],
+    suns: [[c(0, 0, 5), '']].concat(Array.from({ length: 8 }, (_, k) => { const t = k * Math.PI / 4, p = (r, a) => (Math.cos(a) * r).toFixed(1) + ' ' + (Math.sin(a) * r).toFixed(1); return [`M${p(6.2, t - .2)}L${p(10, t)}L${p(6.2, t + .2)}Z`, '']; })),
+    pencils: [['M-3 -9L3 -9L3 5L-3 5Z', ''], ['M-3 5L3 5L0 10Z', '#ffe7c4'], ['M-3 -10L3 -10L3 -7L-3 -7Z', '#f472b6'], ['M-1 8.3L1 8.3L0 10Z', '#3b3f55']],
+    mushrooms: [['M-3 1L3 1L4 9L-4 9Z', '#fff3df'], ['M-9 2C-9 -12 9 -12 9 2Z', ''], [c(-4, -3, 1.6), '#ffffff'], [c(3, -4, 1.8), '#ffffff']],
+    'music notes': [[c(-4, 6, 3.4), ''], ['M-2 6L-2 -9L7 -7L7 -3L0 -5L0 6Z', '']],
+    planets: [[c(0, 0, 6), ''], ['M-10 4C-6 6 6 1 10 -4L9 -5C5 -1 -5 3 -9 3Z', '#ffd34d']]
+  };
+})();
 function patShapes(kind, x, y, R, fill){
   if (kind === 'stars') return [[rayPath(x, y, R, 5, .46), fill]];
   if (kind === 'hearts') return [[`M${n1(x)} ${n1(y + R * .9)}C${n1(x - R * 1.3)} ${n1(y)} ${n1(x - R * .7)} ${n1(y - R)} ${n1(x)} ${n1(y - R * .35)}C${n1(x + R * .7)} ${n1(y - R)} ${n1(x + R * 1.3)} ${n1(y)} ${n1(x)} ${n1(y + R * .9)}Z`, fill]];
   if (kind === 'dots' || kind === 'polka dots') return [[circlePath(x, y, R * .78), fill]];
   if (kind === 'flowers') return Array.from({ length: 5 }, (_, k) => { const t = k / 5 * Math.PI * 2 - Math.PI / 2; return [circlePath(x + Math.cos(t) * R * .52, y + Math.sin(t) * R * .52, R * .42), fill]; })
     .concat([[circlePath(x, y, R * .3), '#fff7cc']]);
+  // Only on the costumes of the month (src/World.js): the Studio does not sell these.
+  const X = COSTUME_PAT[kind];
+  if (X) return X.map(([d, f]) => [d.replace(/([-\d.]+) ([-\d.]+)/g, (_, a, b) => n1(x + a * R / 10) + ' ' + n1(y + b * R / 10)), f || fill]);
   if (kind === 'snowflakes') return [[rayPath(x, y, R, 6, .2), fill]];
   if (kind === 'moons') return [[`M${n1(x + R * .25)} ${n1(y - R)}A${n1(R)} ${n1(R)} 0 1 0 ${n1(x + R * .25)} ${n1(y + R)}A${n1(R * .78)} ${n1(R * .78)} 0 1 1 ${n1(x + R * .25)} ${n1(y - R)}Z`, fill]];
   return [];
@@ -4741,7 +4770,7 @@ async function saveRound(R){
 
 // ---------- The fun layer (specs/fun.md): Crunch Time, Oops, Chacho!, and the chest with three small goals a day ----------
 // Content: docs/fun/bank.js (EQ_FUN); the games, the chest and the postcards: docs/fun/play.js (FN); server: src/Fun.js.
-const FUN_V = 2;
+const FUN_V = 3;
 let funLoading = null;
 function loadFun(){
   if (funOn()) return Promise.resolve();
@@ -4753,9 +4782,9 @@ function loadFun(){
     s.onerror = () => { s.remove(); rej(new Error('Could not load the game. Check the connection and try again.')); };
     document.head.appendChild(s);
   });
-  return funLoading = funLoading || Promise.all([one('bank.js'), one('play.js'), one('extra.js')]).catch(e => { funLoading = null; throw e; });
+  return funLoading = funLoading || Promise.all([one('bank.js'), one('play.js'), one('extra.js'), one('world.js')]).catch(e => { funLoading = null; throw e; });
 }
-const funOn = () => !!window.EQ_FUN && typeof FN === 'object' && typeof FX === 'object';
+const funOn = () => !!window.EQ_FUN && typeof FN === 'object' && typeof FX === 'object' && typeof FW === 'object';
 // Between two questions: now and then Chacho bursts in first (docs/fun/extra.js). o: the round (G or MS), i: the question just answered, of n.
 function stepOn(o, ok, i, n, next){ if (ok && dash && dash.fun && funOn() && FX.burst(o, i, n, next)) return; next(); }
 // The twist of the day, for games played alone; renderDash clears it.
@@ -4769,8 +4798,8 @@ async function openFun(k){
   loading();
   try { await loadFun(); }
   catch(e){ toast(e.message, true); return renderDash(); }
-  if (k === 'chest') FX.leave(); else twistOn();
-  FN[k]();
+  if (k === 'chest' || k === 'mystery' || k === 'shelf') FX.leave(); else twistOn();
+  (FN[k] || FW[k])();
 }
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-fun]'); if (b) { e.stopPropagation(); openFun(b.dataset.fun); } }, true);
 async function funSave(R, args){
@@ -4899,6 +4928,8 @@ async function flushPending(){
       if (q[i].fn === 'mission') setDash(await call('apiMissionResult', session.name, session.pin, ...q[i].args));
       else if (q[i].fn === 'chat') setDash(await call('apiChatResult', session.name, session.pin, ...q[i].args));
       else if (q[i].fn === 'nest') setDash(await call('apiNestResult', session.name, session.pin, ...q[i].args));
+      else if (q[i].fn === 'gold') setDash(await call('apiGoldResult', session.name, session.pin, ...q[i].args));
+      else if (q[i].fn === 'mystery') setDash(await call('apiMysteryResult', session.name, session.pin, ...q[i].args));
       else if (q[i].fn === 'fun') setDash(await call('apiFunResult', session.name, session.pin, ...q[i].args));
       else setDash(await call('apiGameResult', session.name, session.pin, q[i].game, q[i].level, q[i].correct, q[i].total, q[i].missed, q[i].right, q[i].second || 0));
     }
@@ -4909,7 +4940,7 @@ async function flushPending(){
 
 // Read-aloud (Hear it, word taps, Read to me): Chacho's recordings in docs/say (tools/voice_google.py). The phone's own voice
 // only for a text without a recording, or when the recording cannot play (offline).
-const SAY_V = 7;
+const SAY_V = 8;
 let SAY = null, sayAudio = null, sayLoading = false;
 // FNV-1a of the lower-cased text with its spaces collapsed; the same function as sayKey in tools/voice-list.js.
 function sayKey(text){
@@ -5204,6 +5235,7 @@ function msRender(){
   if (sc.t === 'chat') return msChat(sc);
   const nq = msCount(m), qNow = sc.t === 'q' ? Math.min(nq, sc.q0 + 1) : null;
   const sub = MS.fix ? 'Fixing together · ' + (sc.again ? 'one more try' : MS.si + 1 + ' of ' + MS.list)
+    : MS.gold ? 'For gold · ' + (qNow ? qNow + ' of ' + nq : info[0]) : MS.shelf ? 'Radio shelf'
     : MS.review ? 'Mission review · ' + (MS.si + 1) + ' of ' + (MS.S.length - 1)
     : MS_PARTS[sc.part] + (qNow ? ' · ' + qNow + ' of ' + nq : ' · ' + info[0]);
   const parts = MS.fix ? `<div class="gprog fix" id="gprog">${fixBars(MS)}</div>` : exBar(msDoneShare(), 'Mission', MS.sub.fb && MS.sub.fb.combo);
@@ -5225,7 +5257,7 @@ function msRender(){
   app.innerHTML = `<div class="gscreen mscreen gplay" id="ms">
     <div class="gtop"><button class="btn btn-glass icon-btn" id="msquit" title="Stop">${icon('x')}</button>
       <div style="flex:1;min-width:0"><h2>${esc(m.kid || m.title)}</h2><div class="sub" style="font-size:13px;margin:0">${sub}</div></div>
-      ${soundBtn()}${msShowClock() && !MS.fix ? `<span class="chip" id="msclock">${msClockText()}</span>` : ''}</div>
+      ${soundBtn()}${msShowClock() && !MS.fix && !MS.shelf ? `<span class="chip" id="msclock">${msClockText()}</span>` : ''}</div>
     ${parts}
     <div class="gstage${same ? '' : ' enter'}">${body}</div>
     ${sc.t === 'q' && MS.sub.done ? `<div class="gdock fbk ${fbClass(MS.sub.fb)}">${fbSheet(MS.sub.fb)}` : `<div class="gdock">
@@ -5347,17 +5379,17 @@ function msLearn(){
 function msPlay(sc){
   const part = MS.m.show.parts[sc.p], heard = !!(MS.sub.heard && MS.sub.heard[sc.p]);
   const body = `<div class="glass qcard mplay">
-      <div class="qprompt">Part ${sc.p + 1} of ${MS.m.show.parts.length}${part.title ? ' · ' + esc(part.title) : ''}${heLine(heOf('Tap play and listen.'))}</div>
+      <div class="qprompt">Part ${sc.p + 1} of ${MS.m.show.parts.length}${part.title ? ' · ' + esc(part.title) : ''}${heLine(MS.shelf ? 'הקישו על הכפתור והקשיבו. בלי שאלות!' : heOf('Tap play and listen.'))}</div>
       <button class="speak" id="msplay" aria-label="Play">${icon('play')}</button>
       <div class="msbar"><i id="msbar" style="width:0%"></i></div>
-      <div class="row-flex" id="msplayrow" style="gap:8px;justify-content:center"><button class="btn btn-glass btn-sm" data-slow="1">${icon('gauge')} ${MS.slow ? 'Normal speed' : 'Slow'}</button>${heard ? msWordsBtn(sc.p) : ''}</div>
+      <div class="row-flex" id="msplayrow" style="gap:8px;justify-content:center"><button class="btn btn-glass btn-sm" data-slow="1">${icon('gauge')} ${MS.slow ? 'Normal speed' : 'Slow'}</button>${heard || MS.shelf ? msWordsBtn(sc.p) : ''}</div>
       <div class="sub" style="font-size:13px">${esc(MS.m.show.cast || '')}</div>
     </div>`;
-  if (heard) MS.ready = 'Questions';
-  return [body, heard ? 'Ready for the questions?' : 'Tap play and listen. You can listen again later.', 'thinking'];
+  if (heard || MS.shelf) MS.ready = MS.shelf ? (MS.si + 2 < MS.S.length ? 'Next part' : 'Done') : 'Questions';
+  return [body, MS.shelf ? 'No questions today. Just listen!' : heard ? 'Ready for the questions?' : 'Tap play and listen. You can listen again later.', 'thinking'];
 }
 // "Show the words" (night review, finding 18, WCAG 1.2.1): after the first listen the kid can read the part too.
-const msWordsBtn = p => `<button class="btn btn-glass btn-sm" data-words="${p}" aria-expanded="${MS.sub.words === p ? 'true' : 'false'}">${icon('article')} ${MS.sub.words === p ? 'Hide the words' : 'Show the words'}</button>`;
+const msWordsBtn = p => MS.gold ? '' : `<button class="btn btn-glass btn-sm" data-words="${p}" aria-expanded="${MS.sub.words === p ? 'true' : 'false'}">${icon('article')} ${MS.sub.words === p ? 'Hide the words' : 'Show the words'}</button>`;
 function msWords(p){
   const ex = document.getElementById('explain');
   if (MS.sub.words === p) { MS.sub.words = null; if (ex) ex.innerHTML = ''; fbFade(); }
@@ -5418,7 +5450,7 @@ function msItem(sc){
   const playPart = sc.ctx.play != null ? sc.ctx.play : it.clip;
   if (playPart != null && MS.m.show) top = `<div class="row-flex" style="gap:8px;justify-content:center"><button class="btn btn-glass btn-sm" data-again="${playPart}">${icon('speaker-high')} Listen again</button>${msWordsBtn(playPart)}</div>`;
   if (sc.ctx.chunk != null) top = msChunk(sc.ctx.chunk, k === 'find' && !sub.done, k === 'find' && sub.done ? it.a : null, sc.ctx.step);
-  const remind = sub.remind != null ? sub.remind : (sub.remind = prevWrong && !MS.fix && !sub.done && k !== 'write' ? msRemind(sc) : '');
+  const remind = sub.remind != null ? sub.remind : (sub.remind = prevWrong && !MS.fix && !MS.gold && !sub.done && k !== 'write' ? msRemind(sc) : '');
   const step = sc.ctx.chunk != null ? '' : `<div class="qprompt" style="text-align:center">${esc(sc.ctx.step || '')}</div>`;
   const mark = sub.done ? (sub.ok ? ' aok' : ' ano') : '', omk = sub.done ? optMark(sub.ok) : '';
   let body = '';
@@ -5575,7 +5607,7 @@ function msClick(e){
     if (MS.fix) { const f = MS; msStopAudio(); MS = null; return msFinish(f.parent, f); }
     if (!(MS.quitAt > Date.now() - 3000)) { MS.quitAt = Date.now(); return toast(MS.review || MS.practice ? 'Tap again to stop.' : 'Tap again to stop. Your mission waits for you here.'); }
     const prev = MS.preview;
-    msLeave(); return prev ? missionGallery() : renderDash();
+    const sh = MS.shelf; msLeave(); if (sh) return FW.shelf(true); return prev ? missionGallery() : renderDash();
   }
   if (t.id === 'msnext') { if (sub.done && fbEarly()) return; msTouch(); return msStep(); }
   if (d.say != null) return sayWord(d.say);
@@ -5591,7 +5623,7 @@ function msClick(e){
       if (!MS) return;
       const first = !(MS.sub.heard && MS.sub.heard[sc.p]);
       (MS.sub.heard = MS.sub.heard || {})[sc.p] = true;
-      const fb = document.getElementById('fb'); if (fb) fb.textContent = 'Ready for the questions?'; msNextBtn('Questions');
+      if (!MS.shelf) { const fb = document.getElementById('fb'); if (fb) fb.textContent = 'Ready for the questions?'; msNextBtn('Questions'); }
       const row = document.getElementById('msplayrow'); if (first && row && !row.querySelector('[data-words]')) row.insertAdjacentHTML('beforeend', msWordsBtn(sc.p));
     });
   }
@@ -5966,6 +5998,8 @@ function msEnd(){
   const seconds = Math.round(R.active / 1000);
   R.end = { total, correct, pct, seconds };
   MS = null;
+  if (R.shelf) return FW.shelf(true);
+  if (R.gold) return FW.goldEnd(R);
   if (R.review) msSaveReview(R, correct, total);
   else if (R.practice) saveSt(R, '', icon('check') + (R.preview ? ' Preview · nothing is saved' : ' Practice round · your score from before stays'));
   else {
@@ -6729,9 +6763,20 @@ function playCards(d){
     <div class="grow"><div class="sub" style="margin:0;text-align:center">Words you met before come back here, a few at a time.</div>
       ${due ? `<button class="soft drow" id="msreview"><span class="tile t-target">${icon('arrows-clockwise', 'duotone')}</span><span class="drow-main"><b>Mission review</b><small>${Math.min(5, due)} questions</small></span>${icon('caret-right')}</button>` : ''}
       ${mine ? `<button class="soft drow" id="mywords"><span class="tile t-vocab">${icon('bookmarks-simple', 'duotone')}</span><span class="drow-main"><b>My words</b><small>${(d.games.saved || []).length} saved</small></span>${icon('caret-right')}</button>` : ''}</div></div>` });
+  const w = d.world, my = w && w.mystery, sh = w && w.shelf.length;
+  // A new mystery goes first after what waits for an answer; the shelf and the solved ones stay before the last card.
+  if (my || sh) { const fresh = my && my.next, c = { id: 'my', html: storyCard(my, sh) }; if (fresh) cards.splice(cards.findIndex(x => x.id === 'du' || x.id === 'rv') < 0 ? cards.length : cards.findIndex(x => x.id === 'du' || x.id === 'rv'), 0, c); else cards.push(c); }
   cards.push({ id: 'la', html: lastCard(h) });
   // Five cards at most, so the dots stay readable: the last games card (with Tug of War) always stays.
   return cards.length > 5 ? cards.slice(0, 4).concat(cards.slice(-1)) : cards;
+}
+
+// Detective Chacho's series (A1 and A2) and the radio shelf (specs/fun.md, stage 3).
+function storyCard(my, sh){
+  const sub = !my ? '' : my.next ? 'A new case is open' : my.opens ? 'Next case: ' + dayLabel(my.opens) : 'All cases solved';
+  return `<div class="glass spot" data-card="my"><span class="label">Listen and solve</span>
+    <div class="grow">${my && sh ? '' : `<img src="${cocoSrc(my ? 'cool' : 'listen')}" alt="" class="storybig">`}${my ? `<button class="soft drow" data-fun="mystery"><img src="${cocoSrc('cool')}" alt="" class="storymini${sh ? ' on' : ''}"><span class="drow-main"><b>Detective Chacho</b><small>${sub}</small>${heLine('סיפורי תעלומה')}</span>${icon('caret-right')}</button>` : ''}
+      ${sh ? `<button class="soft drow" data-fun="shelf"><span class="tile t-listen">${icon('headphones', 'duotone')}</span><span class="drow-main"><b>Radio shelf</b><small>${sh} show${sh > 1 ? 's' : ''} to hear again</small></span>${icon('caret-right')}</button>` : ''}</div></div>`;
 }
 
 // Invites I sent, the last results with a rematch, Tug of War and the Helper stars.
@@ -7598,7 +7643,7 @@ function prefetch(){
     // Her level's talks with Chacho (the mission's talk and today's home scene); Chacho's face for the talk screen.
     if (dash && dash.chat) { urls.push(abs(ASSETS + 'talk/' + (MS_FILES[dash.girl.level] || 'a2') + '.js?v=' + TALK_V)); ['happy', 'thinking', 'celebrate'].forEach(m => urls.push(abs(cocoSrc(m)))); }
     // The fun games and the faces they use, so they open without a connection too.
-    if (dash && dash.fun) { loadFun().then(() => { if (document.getElementById('pstage')) renderDash(); }).catch(() => {}); ['bank.js', 'play.js', 'extra.js'].forEach(f => urls.push(abs(ASSETS + 'fun/' + f + '?v=' + FUN_V))); ['eat', 'oops', 'cool', 'laugh', 'surprised', 'shy'].forEach(m => urls.push(abs(cocoSrc(m)))); }
+    if (dash && dash.fun) { loadFun().then(() => { if (document.getElementById('pstage') || app.querySelector('.tv-pet, .tv-me')) renderDash(); }).catch(() => {}); ['bank.js', 'play.js', 'extra.js', 'world.js'].forEach(f => urls.push(abs(ASSETS + 'fun/' + f + '?v=' + FUN_V))); ['eat', 'oops', 'cool', 'laugh', 'surprised', 'shy'].forEach(m => urls.push(abs(cocoSrc(m)))); }
     sw.postMessage({ type: 'precache', urls });
   });
 }
@@ -8455,7 +8500,8 @@ function renderMap(){
   const nodes = pts.slice(0, N).map(([x, y], k) => {
     if (k < n) {
       const t = j.done[k] || {};
-      return `<button class="mnode done" style="${at(x, y)}" data-st="${k}" aria-label="Station ${k + 1}">${icon((SEC[t.s] || SEC.grammar)[0], 'duotone')}${t.p >= 80 ? `<span class="mstar">${icon('star')}</span>` : ''}</button>`;
+      const au = d.world && t.m && d.world.gold.indexOf(t.m) >= 0;
+      return `<button class="mnode done${au ? ' gold' : ''}" style="${at(x, y)}" data-st="${k}" aria-label="Station ${k + 1}${au ? ', gold' : ''}">${icon((SEC[t.s] || SEC.grammar)[0], 'duotone')}${t.p >= 80 ? `<span class="mstar">${icon('star')}</span>` : ''}</button>`;
     }
     return k === n ? `<button class="mnode cur" style="${at(x, y)}" id="mcur">${k + 1}</button>` : `<div class="mnode" style="${at(x, y)}">${k + 1}</div>`;
   }).join('');
@@ -8470,6 +8516,7 @@ function renderMap(){
     ['castle-turret', `${N} stations open the gate to ${esc(g.nextLabel)}. With an average of ${j.earlyAvg}% or more, ${j.early} are enough${j.avg != null ? ` (yours: ${j.avg}%)` : ''}.`],
     ['seal-check', `At the gate: ${g.items} questions from level ${esc(g.nextLabel)}. Get ${g.need} right to reach ${esc(g.nextName)}.`]
   ] : [['crown', `This is the last world. ${N} stations take you to the summit.`]]);
+  if (d.world) rules.push(['medal', `Tap a finished station and play it without hints: the stone turns to gold.${d.world.gold.length ? ' You have ' + d.world.gold.length + '.' : ''}`]);
   if (g.state === 'wait' && g.last) rules.push(['hourglass-medium', `Last try: ${g.last.correct}/${g.last.total}. The gate opens again on ${dayLabel(g.until)}, and the questions you missed come back in your games.`]);
   app.innerHTML = `<div class="stack tabmap" style="${worldVars(j.level)}">
     <div class="mapbar">
@@ -8520,6 +8567,7 @@ function renderMap(){
   app.querySelectorAll('[data-boing]').forEach(b => b.onclick = () => { b.classList.remove('boing'); b.getBoundingClientRect(); b.classList.add('boing'); if (typeof chime === 'function') chime(true); });
   app.querySelectorAll('[data-st]').forEach(b => b.onclick = () => {
     const t = j.done[b.dataset.st] || {};
+    if (t.m && d.world && funOn()) return FW.station(b.dataset.st);
     toast(`Station ${Number(b.dataset.st) + 1} · ${SEC_LABEL[t.s] || 'Task'}${t.p != null ? ' · ' + t.p + '%' : ''}`);
   });
   // Bring the kid's station (or the gate) to the middle of the space under the fixed top part.
@@ -10599,7 +10647,7 @@ function goTab(t){
 function dashBody(d){
   const s = d.stats, today = d.week.find(w => w.isToday);
   if (dashTab === 'play') return playTab(d);
-  if (dashTab === 'pet') return `${petCard(d)}${shopCard(d)}`;
+  if (dashTab === 'pet') return `${petCard(d)}${d.world && funOn() ? FW.costumeCard(d) : ''}${shopCard(d)}`;
   if (dashTab === 'journey') return `<div class="glass panel" style="text-align:center"><h2>Your journey starts soon${heLine(heOf('Your journey starts soon'))}</h2><div class="sub mt-s">Finish your first daily task to open the map.${heLine(heOf('Finish your first daily task to open the map.'))}</div></div>`;
   if (dashTab === 'me') {
     const next = d.nextReward;
@@ -10624,6 +10672,7 @@ function dashBody(d){
       <div class="row-flex between"><h2>This week${heLine(heOf('This week'))}</h2><span class="chip">${s.weekDone} done</span></div>
       <div class="stack mt" style="gap:10px">${d.week.filter(w => !w.beforeStart).map(w => taskRow(w, open)).join('')}</div>
     </div>
+    ${d.world && funOn() ? FW.monthCard(d) : ''}
     ${writingCard(d)}
 
     <div class="glass panel">
@@ -11519,6 +11568,12 @@ function renderParent(p, pin){
   bindSafety(p, pin);
   nestFillParent(p);
   bindAgeRows(p, pin);
+  app.querySelectorAll('[data-kidmonth]').forEach(b => b.onclick = async () => {
+    const g = [].concat(...p.groups.map(x => x.girls)).find(x => x.girl.name === b.dataset.kidmonth);
+    b.disabled = true;
+    try { await loadFun(); FW.parentMonth(g); } catch(e){ toast(T(e.message, 'לא הצלחנו לטעון. נסו שוב.'), true); }
+    b.disabled = false;
+  });
   app.querySelectorAll('[data-kidhere]').forEach(b => b.onclick = () => kidHere(b.dataset.kidgroup, b.dataset.kidhere, b.dataset.kidpin));
   const pl = document.getElementById('pilotload'); if (pl) pl.onclick = () => pilotLoad(pin);
   const al = document.getElementById('auditload'); if (al) { al.onclick = () => auditLoad(pin); healthLine(pin); }
@@ -11639,6 +11694,7 @@ function girlCard(g, isAdmin, grp){
       <span class="chip">${icon('key')} קוד גיבוי: <bdi>${esc(g.pin)}</bdi></span></div>` : ''}
     ${g.chat && g.chat.best ? `<div class="sub mt-s" style="font-size:13px">${icon('chats-circle')} ${T('Said to Chacho this week:', 'משפט מהשיחה עם צ׳אצ׳ו השבוע:')} <bdi dir="ltr">"${esc(g.chat.best)}"</bdi></div>` : ''}
     ${writingParent(g)}
+    ${!isAdmin && g.world && g.world.months.length ? `<button class="btn btn-glass btn-sm mt-s" data-kidmonth="${esc(g.girl.name)}">${icon('calendar-check')} ${T('The month in a picture', 'החודש בתמונה')}</button>` : ''}
     <div class="strip">${g.week.map(w => {
       const st = w.beforeStart ? 'future' : w.done ? 'done' : w.isFuture ? 'future' : w.isToday ? 'pending' : 'missed';
       const v = w.done ? (w.section === 'level' ? (w.levelResult || '✓') : (w.percent !== '' ? w.percent + '%' : '✓')) : st === 'missed' ? '✕' : '';

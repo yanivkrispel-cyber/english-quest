@@ -172,7 +172,7 @@ function api() {
   apiAdminAddGroup: apiAdminAddGroup, apiAdminAddKid: apiAdminAddKid, apiAdminSettings: apiAdminSettings, apiAdminNestAll: apiAdminNestAll, apiAdminParentPin: apiAdminParentPin,
   apiPushSubscribe: apiPushSubscribe, apiPushMessage: apiPushMessage, apiAdminTestPush: apiAdminTestPush,
   apiParentPushSubscribe: apiParentPushSubscribe, apiParentPushPrefs: apiParentPushPrefs, apiParentPushTest: apiParentPushTest,
-  apiGameResult: apiGameResult, apiFunResult: apiFunResult, apiChestOpen: apiChestOpen, apiSetPet: apiSetPet, apiKidHebrew: apiKidHebrew, apiParentKidHebrew: apiParentKidHebrew, apiGateResult: apiGateResult,
+  apiGameResult: apiGameResult, apiFunResult: apiFunResult, apiChestOpen: apiChestOpen, apiGoldResult: apiGoldResult, apiMysteryResult: apiMysteryResult, apiCostumeOpen: apiCostumeOpen, apiSetPet: apiSetPet, apiKidHebrew: apiKidHebrew, apiParentKidHebrew: apiParentKidHebrew, apiGateResult: apiGateResult,
   apiDuelHome: apiDuelHome, apiDuelInvite: apiDuelInvite, apiDuelJoin: apiDuelJoin, apiDuelReply: apiDuelReply,
   apiDuelCancel: apiDuelCancel, apiDuelSolo: apiDuelSolo, apiDuelPoll: apiDuelPoll, apiDuelFinish: apiDuelFinish, apiDuelHelped: apiDuelHelped,
   apiDuoInvite: apiDuoInvite, apiDuoAnswer: apiDuoAnswer, apiDuoNudge: apiDuoNudge, apiDuoEnd: apiDuoEnd,
@@ -543,7 +543,7 @@ function journeyInfo(kid, t) {
     level: lv, label: LEVEL_LABEL[lv], world: LEVELS.indexOf(lv) + 1, name: WORLDS[lv],
     stations: n, goal: JOURNEY.stations, early: JOURNEY.early, earlyAvg: JOURNEY.earlyAvg, avg: avg, tasks: tasks.length,
     done: mine.slice(0, JOURNEY.stations).map(function (l) {
-      return { s: l.Section, p: l.Percent === '' || l.Percent === null ? null : Number(l.Percent) };
+      return { s: l.Section, p: l.Percent === '' || l.Percent === null ? null : Number(l.Percent), m: l.Mission || '' };
     }),
     gate: {
       state: state, next: next, nextLabel: next ? LEVEL_LABEL[next] : null, nextName: next ? WORLDS[next] : null,
@@ -592,7 +592,7 @@ function itemStats(limit, min) {
     String(list || '').split(' ').forEach(function (id) { if (!id) return; var e = c[id] = c[id] || { id: id, right: 0, n: 0 }; e.n++; if (ok) e.right++; });
   };
   readTable('Games').concat(readTable('Gates')).forEach(function (r) {
-    if (String(r.Date) < ITEM_STATS_FROM) return;
+    if (String(r.Date) < ITEM_STATS_FROM || r.Game === 'gold' || r.Game === 'mystery') return;
     add(r.Missed, false); add(r.Right, true);
   });
   var all = Object.keys(c).map(function (k) { return c[k]; }).filter(function (e) { return e.n >= (min || 5); });
@@ -890,6 +890,7 @@ function buildDashboard(kid) {
     chat: pending || nest ? null : chatInfo(kid, t),
     fun: pending || nest ? null : funInfo(kid, t),
     comeback: come,
+    world: pending || nest ? null : worldInfo(kid, t),
     // The parents' switches (Safety.js): speech recognition allowed, and the hour of her reminder (0 = none).
     mic: kidMicOn(kid), remind: kidRemindHour(kid),
     writing: pending || nest ? null : writingInfo(kid),

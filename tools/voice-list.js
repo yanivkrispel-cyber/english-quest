@@ -57,6 +57,14 @@ function main(){
     add(s, null, lv); add(s.replace(/\*.+?\*/, right), null, lv); add(line, null, lv); other.forEach(w => add(w, null, lv));
   }));
   F.jokes.concat(...Object.values(F.versus)).forEach(t => add(t, 'listen', 'a1'));
+  // The mystery series: every line, question, clue and answer of Detective Chacho.
+  eval(fs.readFileSync(path.join(APP, 'docs', 'fun', 'mystery.js'), 'utf8'));
+  Object.entries(window.EQ_MYST).forEach(([lv, eps]) => eps.forEach(e => e.s.concat(e.end).forEach(x => {
+    if (x.t) add(x.t, 'listen', lv);
+    const q = x.q || x.who;
+    if (q && q.indexOf('_') < 0) add(q, 'listen', lv);
+    Object.values(x.why || {}).forEach(w => add(w, 'listen', lv));
+  })));
   F.bursts.low.forEach(b => add(b[2], 'listen', 'a1')); F.bursts.high.forEach(b => add(b[2], 'listen', 'b1'));
   F.cards.forEach(c => { add(c.e, 'listen', 'a2'); add(c.h, 'listen', 'b1'); });
 
