@@ -1,8 +1,8 @@
 # The fun layer: two games, three goals and Chacho's chest
 
-Owner, 2027-01-01: "תבנה את הכל במקצועיות לפי ההמלצות" (the proposal: https://claude.ai/artifact/FHDCGQygSCtc8evbGHpdxG). Stage 1 of three:
-a reason to stay after the mission and to come back tomorrow. Stage 2: small surprises (Chacho bursts in, twist of the day, play against Chacho,
-comeback quest). Stage 3: a whole world (mystery series, costume of the month, radio shelf, gold stones, month card).
+Owner, 2027-01-01: "תבנה את הכל במקצועיות לפי ההמלצות" (the proposal: https://claude.ai/artifact/FHDCGQygSCtc8evbGHpdxG). Stage 1 of three (live 2027-01-01):
+a reason to stay after the mission and to come back tomorrow. Stage 2 (built 2027-01-01): small surprises (Chacho bursts in, twist of the day, play against Chacho,
+comeback quest), described at the end. Stage 3: a whole world (mystery series, costume of the month, radio shelf, gold stones, month card).
 
 Borrowed from Duolingo: Match Madness (fast pairs), silly sentences, daily quests with a chest. Left out on purpose: hearts and energy,
 leagues, a sad parrot, paid or random prizes, "only today", guilt for a missed day.
@@ -13,6 +13,7 @@ leagues, a sad parrot, paid or random prizes, "only today", guilt for a missed d
 | --- | --- |
 | Words, sentences, postcards, jokes | `docs/fun/bank.js` (`EQ_FUN`), checked by `node test/fun-check.js` |
 | The two games, the chest, the postcards | `docs/fun/play.js` (`FN`, one top-level name, its own CSS, classes `fn-`) |
+| The surprises of stage 2 | `docs/fun/extra.js` (`FX`, its own CSS, classes `fx-`) |
 | Loading, saving, the goal strip, entry points | `src/Index.html`: `loadFun`, `openFun`, `funSave`, `goalStrip`, `goalsRefresh`, `chestChip`, `homePills` |
 | Server | `src/Fun.js`: `apiFunResult`, `apiChestOpen`, `funInfo` (`dash.fun`), tab `Postcards`, column `Games.Score`; `node test/fun-sim.js` |
 | Voice | `tools/voice-list.js` lists every line; recorded as Achird under `docs/say/` |
@@ -46,12 +47,38 @@ and a dot on the Today tab while a chest waits. No push messages.
 Opening is safe to repeat: the phone sends the number it expects, so a lost answer shows the same postcard again; a round carries an id,
 so one that is sent twice counts once (`FS:` in the cache, 6 hours).
 
+## Chacho bursts in
+
+Between two questions of a mission or a game played alone, after a right answer, Chacho comes in from the side, from below, upside down or with
+a sneeze and says one short funny line (`EQ_FUN.bursts`: `low` with Hebrew help for A1 and A2, `high` for the rest). One tap anywhere goes on, and he
+leaves by himself. Every third practice at most, never at the first two questions or the last, never in the gate, duels, the level test or the
+redo. A kid who taps him away at once three times in a row meets him every tenth practice (`eq_burst_<name>`). Lines do not repeat until all were heard.
+
+## Twist of the day
+
+One silly rule for the games played alone, never for missions: squeaky voice, upside-down pictures, feathers on right answers, jelly buttons, a giant voice,
+disco colors, big heads. Chosen by the date, so everyone has the same one and all seven come round every week: nothing is missed. The chip on the
+Play tab shows it and turns it off for the day. The voice changes only when a line starts by itself; a hearing question and every speaker
+button play the plain voice. CSS hangs on `html[data-tw]`, which `renderDash` clears.
+
+## Against Chacho
+
+Always there in the friends row of the Play tab: first when no friend is online, after them when one is. Eight mixed questions from the kid's level on the same engine as the
+games alone (`G.bot`). Chacho answers after the kid, so there is no clock. He errs in a funny way and keeps the race close: 30% right when he leads,
+60% level, 72% one behind, 88% further behind. He is never sad and losing costs nothing. Saved as `Games.Game = chacho` through `apiGameResult`, with the missed items for the review, and it counts for the gate's mastery like the games alone (not for the duo quest).
+
+## The comeback quest
+
+A streak of three days or more that broke up to two weeks ago is asleep: three practices (missions, games, talks) within three days wake it up, the third of them today. Free, no last
+call, at most once in two weeks, and when it is over nothing is said. The missed days are kept as one `Bonus` row without XP
+(`Kind = comeback`, `Ref = comeback:<first>:<last>`); `streakInfo` steps over them without counting them. Shown under the pet on Today and on finish screens.
+
 ## Who has it
 
 Kids with a level. Not the Nest, and not before the level test (`dash.fun` is null and nothing is drawn). XP: Crunch up to 10, Oops 2 per
-sentence and 5 for a clean round, inside the games' cap of 60 a day. Counted in the Pilot card as `crunch`, `oops`, `chest`.
+sentence and 5 for a clean round, inside the games' cap of 60 a day. Counted in the Pilot card as `crunch`, `oops`, `chest`, `versus`, `burst`, `twist` (the twist switched off).
 
 ## Checks
 
-`test/tablet.html?screen=crunch|crunch-play|oops|oops-pick|oops-done|chest|postcard` (and `&phones`), `test/home-fit.html` (Today and Play).
+`test/tablet.html?screen=crunch|crunch-play|oops|oops-pick|oops-done|chest|postcard|versus|versus-end|burst|comeback` (and `&phones`), `test/home-fit.html` (Today and Play).
 To measure after launch: rounds a kid plays after the mission, and how many come back the next day.

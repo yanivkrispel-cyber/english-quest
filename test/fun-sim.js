@@ -70,6 +70,39 @@ ck('the games share the 60 XP of a day', r.games.todayXp === 60 && r.gameXp === 
 ck('the best belongs to the level', run("apiFunResult('Aviv','" + PIN + "','crunch','b1',5,6,7)").funBest.was === 0);
 ck('a round counts as practice for the day', r.games.todayRounds === 8);
 
+// A mixed round against Chacho counts like a game, with the missed items for the review.
+at(d1 + 2); r = run("apiGameResult('Aviv','" + PIN + "','chacho','a2',6,8,['m:a2:big'],['m:a2:small'])");
+ck('against Chacho: saved like a game', r.gameXp === 12 && r.games.todayRounds === 1);
+
+// The comeback quest: three days, two missed, three practices bring the streak back.
+{ const d2 = d1 + 30, day = n => run("addDays('2027-01-03'," + n + ")");
+  const mission = n => run("appendRow('Log', { Timestamp: new Date(), Girl: 'Aviv', Date: '" + day(n) + "', DoneOn: '" + day(n) + "', Section: 'grammar', Level: 'a2', Title: 'x', Correct: 8, Total: 10, Percent: 80, Points: 10 })");
+  const C = n => { ctx.__day = day(n); run('clearCache()'); return D(); };
+  [0, 1, 2, 3].forEach(n => mission(d2 + n));
+  ck('a living streak has no quest', C(d2 + 4).comeback === null && C(d2 + 4).stats.streak === 4);
+  r = C(d2 + 6); ck('two days missed: the quest is there', r.stats.streak === 0 && r.comeback.days === 4 && r.comeback.have === 0 && r.comeback.need === 3, JSON.stringify(r.comeback));
+  fun('crunch', 5, 5, 5); fun('oops', 5, 5, 5); r = D();
+  ck('two practices', r.comeback.have === 2 && r.stats.streak === 0);
+  r = fun('oops', 4, 5, 5); ck('the third brings it back', r.comeback.back && r.stats.streak === 4, JSON.stringify(r.comeback) + r.stats.streak);
+  D(); ck('one row only, without XP', rows('Bonus').filter(b => b.Kind === 'comeback').length === 1 && !rows('Bonus').some(b => b.Kind === 'comeback' && Number(b.XP)));
+  mission(d2 + 6); ck('today adds to it', C(d2 + 6).stats.streak === 5);
+  ck('the next day it goes on', C(d2 + 7).stats.streak === 5 && C(d2 + 7).comeback === null);
+  ck('not twice in two weeks', C(d2 + 9).comeback === null);
+  // Woken by games alone: still there the next day, and a mission goes on from it.
+  [60, 61, 62, 63].forEach(n => mission(d2 + n)); C(d2 + 65); fun('oops', 4, 5, 5); fun('oops', 4, 5, 5);
+  run("appendRow('Games', { Timestamp: new Date(), Girl: 'Aviv', Date: '" + day(d2 + 65) + "', Game: 'duel', Level: 'a2', Correct: 0, Total: 0, XP: 5 })");
+  ck('a duel bonus is not a practice', C(d2 + 65).comeback.have === 2);
+  fun('oops', 4, 5, 5); run('clearCache()'); ck('games alone wake it up', D().stats.streak === 4);
+  ck('and it is there the next day', C(d2 + 66).stats.streak === 4);
+  mission(d2 + 66); ck('a mission adds to it', C(d2 + 66).stats.streak === 5);
+  // Practices on the missed day itself: it waits for one more, whoever looks first.
+  [80, 81, 82].forEach(n => mission(d2 + n)); C(d2 + 83); [1, 2, 3].forEach(() => fun('oops', 4, 5, 5));
+  r = C(d2 + 84); ck('nothing wakes up without the kid', r.comeback && !r.comeback.back && r.comeback.have === 2, JSON.stringify(r.comeback));
+  r = fun('oops', 4, 5, 5); ck('one more today does', r.comeback.back === true && r.stats.streak === 3);
+  [20, 21].forEach(n => mission(d2 + n)); ck('a streak of two is not worth a quest', C(d2 + 24).comeback === null);
+  [25, 26, 27].forEach(n => mission(d2 + n)); ck('a long break: no quest, no reproach', C(d2 + 50).comeback === null);
+}
+
 // Nest kids have none of it; deleting a kid takes the postcards too.
 run("appendRow('Girls', { Name: 'Mia', Age: 4, PIN: '5151', Level: 'nest', Redeemed: 0, Color: '#f472b6', Group: defaultGroupId() })");
 ck('a Nest kid has no goals', run("apiDashboard('Mia','5151')").fun === null);

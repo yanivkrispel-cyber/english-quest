@@ -9,9 +9,9 @@ buttons. It is now one screen that never scrolls, like Today.
 | Floor | What | Code |
 | --- | --- | --- |
 | Header | "Play" and how many friends are online, and the chest chip (n of 3 goals, specs/fun.md) | `playHead` (`#phead`), `chestChip` |
-| Who is here | Up to four faces; with more friends, three faces and "+N All" (a sheet with every friend, by group, with a search from nine friends up). Then Code. A face opens the invite sheet. Order: online, then kids I played with lately, then my group, then the other groups. | `togetherCard` (`#together`), `playFriends`, `friendsSheet` |
+| Who is here | Up to four faces; with more friends, three faces and "+N All" (a sheet with every friend, by group, with a search from nine friends up). Then Code. Chacho is one of the faces (a round against him, specs/fun.md): first when nobody is online, else after the friends. A face opens the invite sheet. Order: online, then kids I played with lately, then my group, then the other groups. | `togetherCard` (`#together`), `playFriends`, `friendsSheet` |
 | The stage | One card at a time, swiped sideways (scroll snap); the next card peeks in and dots show how many. | `playStage` (`#pstage`, `#pdots`), `playCards`, `placeStage` |
-| Play alone | Crunch Time and Oops, Chacho! (specs/fun.md), then the four games in one row, today's XP, a dot on the warm-up game | `gamesPanel` |
+| Play alone | Crunch Time and Oops, Chacho! (specs/fun.md), then the four games in one row, the twist of the day (a chip that turns it off), a dot on the warm-up game | `gamesPanel` |
 
 ## The stage
 

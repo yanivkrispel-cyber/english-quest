@@ -705,8 +705,8 @@ function apiSubmit(name, pin, date, correct, total, levelResult) {
 // round of her saved words (the Word Saver).
 function apiGameResult(name, pin, game, level, correct, total, missed, right, second) {
   var kid = auth(name, pin);
-  // 'review': a round of mission questions she missed (Missions.js), played like a game.
-  if (GAMES.indexOf(game) < 0 && game !== 'mine' && game !== 'review') throw new Error('Unknown game');
+  // 'review': a round of mission questions she missed (Missions.js), played like a game. 'chacho': a mixed round against Chacho (specs/fun.md).
+  if (GAMES.indexOf(game) < 0 && game !== 'mine' && game !== 'review' && game !== 'chacho') throw new Error('Unknown game');
   if (pendingLevelTest(kid)) throw new Error('Take the level test first.');
   correct = Math.round(Number(correct));
   total = Math.round(Number(total));
@@ -924,7 +924,7 @@ function masteryInfo(kid, mine, since) {
   var need = set === 'off' ? 0 : Number(set) > 0 && Number(set) <= 100 ? Number(set) : JOURNEY.mastery;
   var rows = [];
   kidRows('Games', kid.Name).forEach(function (g) {
-    if (String(g.Date) >= since && GAMES.indexOf(g.Game) >= 0 && g.Level === kid.Level) rows.push({ d: String(g.Date), c: Number(g.Correct) || 0, n: Number(g.Total) || 0 });
+    if (String(g.Date) >= since && (GAMES.indexOf(g.Game) >= 0 || g.Game === 'chacho') && g.Level === kid.Level) rows.push({ d: String(g.Date), c: Number(g.Correct) || 0, n: Number(g.Total) || 0 });
   });
   mine.forEach(function (l) { if (Number(l.Total) > 0) rows.push({ d: String(l.DoneOn || l.Date), c: Number(l.Correct) || 0, n: Number(l.Total) }); });
   rows.sort(function (a, b) { return a.d < b.d ? 1 : a.d > b.d ? -1 : 0; });
@@ -1215,7 +1215,11 @@ function buildDashboard(kid) {
 
   var earned = totalPoints(logs, start);
   var redeemed = Number(kid.Redeemed) || 0;
-  var owned = ownedItems(kid.Name), shield = !!owned['streak-shield'], run = streakInfo(logs, t, shield);
+  var owned = ownedItems(kid.Name), shield = !!owned['streak-shield'], bridged = comebackDays(kid.Name),
+    run = streakInfo(logs, t, shield, bridged), come = pending || nest ? null : comebackInfo(kid, t, logs, shield, run);
+  // The third practice has just brought an old streak back.
+  if (come && come.back) run = streakInfo(logs, t, shield, comebackDays(kid.Name));
+  if (come && come.back) come.days = run.days;
   var balance = earned - redeemed;
   var rewards = rewardsFor(groupOf(kid));
   var next = rewards.filter(function (r) { return r.points > balance; })[0] || null;
@@ -1244,6 +1248,7 @@ function buildDashboard(kid) {
     games: gameStats(kid, t, owned['word-saver']),
     chat: pending || nest ? null : chatInfo(kid, t),
     fun: pending || nest ? null : funInfo(kid, t),
+    comeback: come,
     // The parents' switches (Safety.js): speech recognition allowed, and the hour of her reminder (0 = none).
     mic: kidMicOn(kid), remind: kidRemindHour(kid),
     writing: pending || nest ? null : writingInfo(kid),
@@ -1277,20 +1282,24 @@ function streak(logs, t, shield) { return streakInfo(logs, t, shield).days; }
 // Days in a row with a task done (today does not break it until the day is over). With the Streak Shield
 // (Shop.js), one missed day per week (Sun-Sat) between two practiced days is saved: it keeps the streak alive
 // but does not add to it. saved = the saved days of this week.
-function streakInfo(logs, t, shield) {
+// bridged: days a comeback quest closed (src/Fun.js): they keep the streak alive too, and do not add to it.
+function streakInfo(logs, t, shield, bridged) {
+  bridged = bridged || {};
   var doneDays = {}, used = {}, saved = [];
   logs.forEach(function (l) { doneDays[l.DoneOn] = true; });
   var d = doneDays[t] ? t : addDays(t, -1);
   var n = 0;
   for (;;) {
     if (doneDays[d]) { n++; d = addDays(d, -1); continue; }
+    if (bridged[d]) { d = addDays(d, -1); continue; }
     var prev = addDays(d, -1), ws = weekStart(d);
     if (!shield || used[ws] || !doneDays[prev]) break;
     used[ws] = true;
     if (ws === weekStart(t)) saved.push(d);
     d = prev;
   }
-  return { days: n, saved: saved };
+  // from: the first day of the run (the next day, when there is none).
+  return { days: n, saved: saved, from: addDays(d, 1) };
 }
 
 function avgPercent(logs) {
@@ -6430,7 +6439,7 @@ function inactiveSweep() {
 // - sheetSafe: the guard against formulas in text copied into the Google Sheet (cfWriteSheets in Relay.js).
 
 // The parts of the app the phone counts (useNote in Index.html sends these ids).
-var USE_FEATURES = { mission: 'Mission', review: 'Mission review', game: 'Games', crunch: 'Crunch Time', oops: 'Oops, Chacho!', chest: 'Chest and postcards', talk: 'Talk with Chacho', duel: 'Word Duel',
+var USE_FEATURES = { mission: 'Mission', review: 'Mission review', game: 'Games', crunch: 'Crunch Time', oops: 'Oops, Chacho!', chest: 'Chest and postcards', versus: 'Against Chacho', burst: 'Chacho bursts in', twist: 'Twist of the day switched off', talk: 'Talk with Chacho', duel: 'Word Duel',
   boss: 'Boss Battle', talktap: 'Talk & Tap', tug: 'Tug of War', shop: 'Shop', studio: 'Studio', words: 'My words',
   journey: 'Journey tab', play: 'Play tab', pet: 'Pet tab', me: 'Me tab', test: 'Level test', gate: 'Gate challenge',
   nest: 'Nest lesson', playground: 'Nest playground' };
@@ -6786,7 +6795,7 @@ function funGoals(kid, t) {
     mission: function () { return [kidRows('Log', kid.Name).some(function (l) { return l.DoneOn === t; }) ? 1 : 0, 1]; },
     crunch: function () { return [sum(['crunch', 'crunch-calm'], 'Score'), FUN.crackers]; },
     oops: function () { return [sum(['oops'], 'Score'), FUN.fixes]; },
-    right: function () { return [sum(GAMES.concat(['mine', 'review']), 'Correct'), FUN.rights]; },
+    right: function () { return [sum(GAMES.concat(['mine', 'review', 'chacho']), 'Correct'), FUN.rights]; },
     talk: function () { return [kidRows('Chats', kid.Name).some(function (r) { return r.Date === t; }) ? 1 : 0, 1]; }
   };
   return ['mission', first, third].map(function (k) {
@@ -6810,6 +6819,52 @@ function funInfo(kid, t) {
   }
   return { goals: goals, earned: today_(rows), waiting: rows.filter(function (r) { return !r.Opened; }).length,
     cards: rows.filter(function (r) { return r.Opened; }).length, of: FUN.cards, best: funBest(kid.Name, kid.Level) };
+}
+
+// ---------- The comeback quest ----------
+// A streak of three days or more that stopped is asleep, not gone: three practices (missions, games, talks) within three days
+// wake it up (the last of them today, so it always happens in front of the kid), and the missed days are bridged. Nothing to buy and no last call: after a while the offer is simply not shown.
+// Kept as one Bonus row without XP: Kind 'comeback', Ref 'comeback:<first missed day>:<last missed day>'.
+var COMEBACK = { min: 3, need: 3, days: 3, gap: 14, every: 14 };
+
+function comebackRows(name) { return kidRows('Bonus', name).filter(function (b) { return b.Kind === 'comeback'; }); }
+function comebackDays(name) {
+  var out = {};
+  comebackRows(name).forEach(function (b) {
+    var p = String(b.Ref).split(':'), n = 0;
+    for (var d = p[1]; p[2] && d <= p[2] && n++ < 60; d = addDays(d, 1)) out[d] = true;
+  });
+  return out;
+}
+
+// For the dashboard: { days, have, need } while a streak can come back, { back: true, days } on the day it did, or null.
+function comebackInfo(kid, t, logs, shield, run) {
+  var rows = comebackRows(kid.Name);
+  if (rows.some(function (b) { return b.Date === t; })) return { back: true, days: run.days };
+  if (rows.some(function (b) { return daysBetween(b.Date, t) < COMEBACK.every; }) || daysBetween(run.from, t) >= COMEBACK.days) return null;
+  var last = logs.reduce(function (m, l) { var d = String(l.DoneOn); return d < run.from && d > m ? d : m; }, '');
+  if (!last || daysBetween(last, run.from) - 1 > COMEBACK.gap) return null;
+  var old = streakInfo(logs.filter(function (l) { return String(l.DoneOn) <= last; }), last, shield, comebackDays(kid.Name)).days;
+  if (old < COMEBACK.min) return null;
+  var since = addDays(t, 1 - COMEBACK.days), first = addDays(last, 1);
+  if (since < first) since = first;
+  // A duel's bonus is a Games row too, with Total 0: it is not a practice.
+  var played = kidRows('Games', kid.Name).filter(function (g) { return Number(g.Total) > 0; }), chats = kidRows('Chats', kid.Name);
+  var count = function (from) {
+    var n = function (rows, field) { return rows.filter(function (r) { return String(r[field]) >= from && String(r[field]) <= t; }).length; };
+    return n(logs, 'DoneOn') + n(played, 'Date') + n(chats, 'Date');
+  };
+  var have = count(since);
+  if (have < COMEBACK.need || !count(t)) return { days: old, have: Math.min(have, COMEBACK.need - 1), need: COMEBACK.need };
+  // Woken by games or talks alone, today has no mission: today is bridged too, so the streak is still there tomorrow.
+  var mission = logs.some(function (l) { return String(l.DoneOn) === t; });
+  var lock = LockService.getScriptLock(), ref = 'comeback:' + first + ':' + (mission ? addDays(run.from, -1) : t);
+  lock.waitLock(20000);
+  try {
+    if (!kidRowsFresh('Bonus', kid.Name).some(function (b) { return b.Kind === 'comeback' && b.Date === t; }))
+      appendRow('Bonus', { Timestamp: new Date(), Girl: kid.Name, Date: t, Kind: 'comeback', XP: 0, Ref: ref });
+  } finally { lock.releaseLock(); }
+  return { back: true, days: old };
 }
 
 // Opens the oldest closed chest: the number of its postcard (1, 2, 3...; past FUN.cards the same pictures in gold).

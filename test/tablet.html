@@ -9,7 +9,7 @@ iframe{border:0;transform-origin:0 0}
 b{display:block;margin:4px 0}
 pre{white-space:pre-wrap;margin:12px 0 0}
 </style>
-<!-- The app on tablets (served by test/dev-server.js: http://localhost:8787/test/tablet.html?screen=today|journey|play|crunch|crunch-play|oops|oops-pick|oops-done|chest|postcard|game|mission|answer|answer-wrong|redo|parent|parent-signin|parent-name|parent-family|parent-locked|parent-again|admin-signin|picker|signin|parent-he|nest-switch|nest-gate|nest-sleepy|nest|nest-meet|nest-phrase|nest-find|nest-move|nest-say|nest-done|nest-all|nest-living|nest-living-night|nest-living-many|nest-living-pet|gate|gate-type|talk-recast[&phones]).
+<!-- The app on tablets (served by test/dev-server.js: http://localhost:8787/test/tablet.html?screen=today|journey|play|versus|versus-end|burst|comeback|crunch|crunch-play|oops|oops-pick|oops-done|chest|postcard|game|mission|answer|answer-wrong|redo|parent|parent-signin|parent-name|parent-family|parent-locked|parent-again|admin-signin|picker|signin|parent-he|nest-switch|nest-gate|nest-sleepy|nest|nest-meet|nest-phrase|nest-find|nest-move|nest-say|nest-done|nest-all|nest-living|nest-living-night|nest-living-many|nest-living-pet|gate|gate-type|talk-recast[&phones]).
      Each frame is the page size the tablet script picks, scaled to the real screen and drawn at 0.42. -->
 <div class="row" id="row"></div>
 <pre id="out">Loading…</pre>
@@ -104,6 +104,10 @@ async function show(f){
       if (screen === 'oops-done') ev("[...document.querySelectorAll('.fn-slot .opt')].find(o => o.dataset.v === FN._.state().O.right).click()");
       if (screen === 'postcard') ev("document.querySelector('[data-card=\"7\"]').click()");
     }
+    // Stage 2: versus = a round against Chacho, versus-end = its last screen, burst = Chacho bursts in on a game, comeback = a sleeping streak.
+    if (/^versus/.test(screen)) { await ev("startGame('chacho')"); if (screen === 'versus-end') ev("FX.botEnd({ game: 'chacho', correct: 5, total: 8, pct: .6, keep: [], missed: ['x'] }, { me: 5, he: 4, done: 8 })"); }
+    if (screen === 'burst') { await ev('loadFun()'); await ev("startGame('match')"); ev("FX.show(EQ_FUN.bursts.low[0], () => {}, () => {})"); }
+    if (screen === 'comeback') ev('dash.stats.streak = 0; dash.comeback = { days: 12, have: 1, need: 3 }; dashTab = "today"; renderDash()');
     // The gate from the held-out bank (gate: the first question, gate-type: the last one, Type it), and a Talk recast.
     if (screen === 'gate' || screen === 'gate-type') {
       await ev("dash.journey.gate.state = 'open'; startGate()");

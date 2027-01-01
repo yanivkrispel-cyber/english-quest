@@ -346,8 +346,8 @@ function apiSubmit(name, pin, date, correct, total, levelResult) {
 // round of her saved words (the Word Saver).
 function apiGameResult(name, pin, game, level, correct, total, missed, right, second) {
   var kid = auth(name, pin);
-  // 'review': a round of mission questions she missed (Missions.js), played like a game.
-  if (GAMES.indexOf(game) < 0 && game !== 'mine' && game !== 'review') throw new Error('Unknown game');
+  // 'review': a round of mission questions she missed (Missions.js), played like a game. 'chacho': a mixed round against Chacho (specs/fun.md).
+  if (GAMES.indexOf(game) < 0 && game !== 'mine' && game !== 'review' && game !== 'chacho') throw new Error('Unknown game');
   if (pendingLevelTest(kid)) throw new Error('Take the level test first.');
   correct = Math.round(Number(correct));
   total = Math.round(Number(total));
@@ -565,7 +565,7 @@ function masteryInfo(kid, mine, since) {
   var need = set === 'off' ? 0 : Number(set) > 0 && Number(set) <= 100 ? Number(set) : JOURNEY.mastery;
   var rows = [];
   kidRows('Games', kid.Name).forEach(function (g) {
-    if (String(g.Date) >= since && GAMES.indexOf(g.Game) >= 0 && g.Level === kid.Level) rows.push({ d: String(g.Date), c: Number(g.Correct) || 0, n: Number(g.Total) || 0 });
+    if (String(g.Date) >= since && (GAMES.indexOf(g.Game) >= 0 || g.Game === 'chacho') && g.Level === kid.Level) rows.push({ d: String(g.Date), c: Number(g.Correct) || 0, n: Number(g.Total) || 0 });
   });
   mine.forEach(function (l) { if (Number(l.Total) > 0) rows.push({ d: String(l.DoneOn || l.Date), c: Number(l.Correct) || 0, n: Number(l.Total) }); });
   rows.sort(function (a, b) { return a.d < b.d ? 1 : a.d > b.d ? -1 : 0; });
@@ -856,7 +856,11 @@ function buildDashboard(kid) {
 
   var earned = totalPoints(logs, start);
   var redeemed = Number(kid.Redeemed) || 0;
-  var owned = ownedItems(kid.Name), shield = !!owned['streak-shield'], run = streakInfo(logs, t, shield);
+  var owned = ownedItems(kid.Name), shield = !!owned['streak-shield'], bridged = comebackDays(kid.Name),
+    run = streakInfo(logs, t, shield, bridged), come = pending || nest ? null : comebackInfo(kid, t, logs, shield, run);
+  // The third practice has just brought an old streak back.
+  if (come && come.back) run = streakInfo(logs, t, shield, comebackDays(kid.Name));
+  if (come && come.back) come.days = run.days;
   var balance = earned - redeemed;
   var rewards = rewardsFor(groupOf(kid));
   var next = rewards.filter(function (r) { return r.points > balance; })[0] || null;
@@ -885,6 +889,7 @@ function buildDashboard(kid) {
     games: gameStats(kid, t, owned['word-saver']),
     chat: pending || nest ? null : chatInfo(kid, t),
     fun: pending || nest ? null : funInfo(kid, t),
+    comeback: come,
     // The parents' switches (Safety.js): speech recognition allowed, and the hour of her reminder (0 = none).
     mic: kidMicOn(kid), remind: kidRemindHour(kid),
     writing: pending || nest ? null : writingInfo(kid),
@@ -918,20 +923,24 @@ function streak(logs, t, shield) { return streakInfo(logs, t, shield).days; }
 // Days in a row with a task done (today does not break it until the day is over). With the Streak Shield
 // (Shop.js), one missed day per week (Sun-Sat) between two practiced days is saved: it keeps the streak alive
 // but does not add to it. saved = the saved days of this week.
-function streakInfo(logs, t, shield) {
+// bridged: days a comeback quest closed (src/Fun.js): they keep the streak alive too, and do not add to it.
+function streakInfo(logs, t, shield, bridged) {
+  bridged = bridged || {};
   var doneDays = {}, used = {}, saved = [];
   logs.forEach(function (l) { doneDays[l.DoneOn] = true; });
   var d = doneDays[t] ? t : addDays(t, -1);
   var n = 0;
   for (;;) {
     if (doneDays[d]) { n++; d = addDays(d, -1); continue; }
+    if (bridged[d]) { d = addDays(d, -1); continue; }
     var prev = addDays(d, -1), ws = weekStart(d);
     if (!shield || used[ws] || !doneDays[prev]) break;
     used[ws] = true;
     if (ws === weekStart(t)) saved.push(d);
     d = prev;
   }
-  return { days: n, saved: saved };
+  // from: the first day of the run (the next day, when there is none).
+  return { days: n, saved: saved, from: addDays(d, 1) };
 }
 
 function avgPercent(logs) {

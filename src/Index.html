@@ -1500,6 +1500,9 @@ html:has(.tabbar) .netbar:not(.upd){bottom:calc(88px + env(safe-area-inset-botto
 .solo2 .gf>span{display:block;min-width:0;line-height:1.15}
 .solo2 .gf b{display:block;font-size:14px;white-space:nowrap;letter-spacing:-.2px}
 .solo2 .gf small,.solo2 .gf .khe{display:block;font-size:13px;margin:1px 0 0;color:#4b5064;font-weight:700}
+.twchip{font:inherit;font-size:13px;font-weight:800;cursor:pointer;border:0;min-height:32px;background:#ffe3f1;color:#9d174d;white-space:nowrap}
+.twchip.off{opacity:.55;text-decoration:line-through}
+.cocoface{background:#ffd9c9}
 .chestchip{font:inherit;font-size:14px;font-weight:800;cursor:pointer;min-height:38px;padding:2px 12px 2px 6px;border:0}
 .chestchip img{width:30px;height:30px;object-fit:contain}
 .chestchip.hot{background:#fde68a;color:#7c2d12}
@@ -1928,7 +1931,7 @@ const store = {
 // The server is /api on this site (Cloudflare, specs/cloudflare.md). The old GitHub Pages address still calls Apps Script,
 // which passes the call on (src/Relay.js).
 // This copy of the app; the server can ask an older one to update (Settings.MinApp, src/Code.js doPost).
-const APP_V = '2027.01.02';
+const APP_V = '2027.01.03';
 const API_URL = /github.io$/.test(location.hostname) ? 'https:' + '/' + '/script.google.com/macros/s/AKfycbzN95JPrZcVFtwOc5yYpZLEh5fhySlDWHim1wAF_-3kdQpij1s6g4-ixld8NgK27HNI3w/exec' : '/api';
 // Every server call has a time limit (a stuck call never leaves a spinner turning), calls that only read
 // get one quiet second try, and errors from Google itself (not the app's own checks, like "Wrong PIN") read
@@ -1939,7 +1942,7 @@ const OPEN_CALLS = { apiDashboard: 1, apiParent: 1 };
 // Feature use (src/Ops.js, specs/pilot.md): which parts of the app the kid opened today, counted on the phone and sent with
 // her next call that checks her PIN (no call of its own, nothing third party). eq_use = { k: name, d: { day: { feature: n } } }.
 const USE_CALLS = { apiDashboard: 1, apiGameResult: 1, apiMissionResult: 1, apiChatResult: 1, apiNestResult: 1, apiShop: 1, apiFunResult: 1, apiChestOpen: 1 };
-const USE_IDS = 'mission review game crunch oops chest talk duel boss talktap tug shop studio words journey play pet me test gate nest playground'.split(' ');
+const USE_IDS = 'mission review game crunch oops chest versus burst twist talk duel boss talktap tug shop studio words journey play pet me test gate nest playground'.split(' ');
 const dayIL = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Jerusalem' });
 function useNote(f){
   if (!session || !session.name || !USE_IDS.includes(f)) return;
@@ -4154,8 +4157,15 @@ async function startGame(game){
   let B;
   try { B = await loadBank(); }
   catch(e){ toast(e.message, true); return renderDash(); }
-  G = { game, items: makeRound(B, game), i: 0, res: [], missed: [], right: [], built: [], locked: false,
-    sc: !!(dash.upgrades && dash.upgrades.second), retry: -1, half: new Set() };
+  // The twist is only a decoration: a slow connection does not keep a game waiting for it.
+  const bot = game === 'chacho', late = new Promise(r => setTimeout(r, bot ? 12000 : 900));
+  if (bot && !funOn()) loading();
+  if (dash.fun) await Promise.race([loadFun().catch(() => {}), late]);
+  if (bot && !funOn()) { toast('Could not load the game. Check the connection and try again.', true); return renderDash(); }
+  if (bot) useNote('versus');
+  twistOn();
+  G = { game, bot: bot ? FX.botStart() : null, items: bot ? FX.botItems(B) : makeRound(B, game), i: 0, res: [], missed: [], right: [], built: [], locked: false,
+    sc: !bot && !!(dash.upgrades && dash.upgrades.second), retry: -1, half: new Set() };
   if (!G.items.length) { G = null; toast('Save a few words first', true); return renderDash(); }
   window.scrollTo(0, 0);
   fbPreload();
@@ -4181,6 +4191,7 @@ function holdSlots(){
 function buzz(ok, step){
   try { if (soundOn() && navigator.vibrate) navigator.vibrate(ok ? 18 : step == null ? [30, 60, 30] : 30); } catch(e){}
   chime(ok, step);
+  if (ok && step != null && funOn() && FX.twist()) FX.right();
 }
 // Answer sounds, made in code (no files): two soft rising notes for right, a soft low note for wrong.
 // The speaker button in the game header turns them off; the choice stays on the phone.
@@ -4270,10 +4281,10 @@ function renderItem(){
   const hint = { match: 'Hmm… which one is it?', listen: mute ? 'Tap the speaker to listen.' : 'Listen carefully!', build: 'Let\'s build it together!', spot: 'Can you find it?', type: 'Type it in!' }[game];
   app.innerHTML = `<div class="gscreen gplay" id="gs">
     <div class="gtop"><button class="btn btn-glass icon-btn" id="gquit" title="Stop">${icon('x')}</button>
-      <div style="flex:1;min-width:0"><h2>${G.duel ? G.duel.title : G.place ? (G.place.form === 'A' ? 'Level test' : 'Progress check') : G.gate ? 'Gate challenge' : info.name}</h2><div class="sub" style="font-size:13px;margin:0">${G.duel
+      <div style="flex:1;min-width:0"><h2>${G.duel ? G.duel.title : G.bot ? 'You and Chacho' : G.place ? (G.place.form === 'A' ? 'Level test' : 'Progress check') : G.gate ? 'Gate challenge' : info.name}</h2><div class="sub" style="font-size:13px;margin:0">${G.duel
         ? info.name + ' · level ' + esc(G.duel.label) : G.place ? info.name : G.gate ? info.name + ' · level ' + esc(dash.journey.gate.nextLabel) : G.fix ? 'Fixing together' : G.game === 'mine' ? 'My words · ' + info.name : 'Level ' + esc(dash.girl.levelLabel)} · ${G.fix ? (it.again ? 'one more try' : G.i + 1 + ' of ' + G.list) : G.i + 1 + ' of ' + n}</div></div>
       ${soundBtn()}${G.duel ? `<span class="chip" id="dtimer">${icon('timer')} ${duelClockText()}</span>` : `<span class="tile ${info.tile}">${icon(info.icon, 'duotone')}</span>`}</div>
-    ${G.duel ? duelRaceCard() : G.fix ? `<div class="gprog fix" id="gprog">${fixBars(G)}</div>` : solo ? exBar(G.i / n, 'Round') : `<div class="gprog" id="gprog">${gameBars()}</div>`}
+    ${G.duel ? duelRaceCard() : G.fix ? `<div class="gprog fix" id="gprog">${fixBars(G)}</div>` : G.bot ? FX.botCard() : solo ? exBar(G.i / n, 'Round') : `<div class="gprog" id="gprog">${gameBars()}</div>`}
     <div class="gstage enter">${body}</div>
     <div class="gdock">
       <div class="react">${dash.pet ? petArt(dash.pet, 'thinking', 'gpet', { id: 'gpet' }) : ''}
@@ -4292,6 +4303,13 @@ function renderItem(){
   if (game === 'listen' && !mute) setTimeout(() => { if (G && G.items[G.i] === it && !G.locked) sayIt(false); }, 300);
 }
 
+// The next question of a round played alone (Chacho may burst in first).
+function gameNext(){
+  const g = G, i = g.i, on = () => { if (G === g && g.i === i) { g.i++; renderItem(); } };
+  if (g.gate || g.place || g.duel || g.fix || g.bot) return on();
+  stepOn(g, g.res[i], i, g.items.length, on);
+}
+
 function onGameClick(e){
   const t = e.target.closest('button');
   if (!t || !G) return;
@@ -4306,7 +4324,7 @@ function onGameClick(e){
     G = null; speechStop();
     return gate ? renderMap() : renderDash();
   }
-  if (t.id === 'gnext-btn') { if (fbEarly()) return; speechStop(); G.i++; return renderItem(); }
+  if (t.id === 'gnext-btn') { if (fbEarly()) return; speechStop(); return gameNext(); }
   if (t.id === 'say') return sayIt(false);
   if (t.id === 'slow') return sayIt(true);
   if (G.locked) return;
@@ -4491,7 +4509,7 @@ function answered(ok, explain, o){
   if (half) G.half.add(G.i);
   (ok && !half ? G.right : G.missed).push(it.id);
   if (G.duel || G.place) return answeredPlain(ok, it, explain);
-  const gate = !!G.gate, go = () => { if (G && G.items[G.i] === it && G.locked && !f.held) { speechStop(); G.i++; renderItem(); } };
+  const gate = !!G.gate, go = () => { if (G && G.items[G.i] === it && G.locked && !f.held && !document.querySelector('.fx-in')) { speechStop(); gameNext(); } };
   const back = ok && before === 0 && G.i >= 2 && !G.res[G.i - 1] && !G.res[G.i - 2];
   const combo = ok && !half && !gate && !G.fix ? comboHit(before, before + 1) : 0;
   let fix = '';
@@ -4515,8 +4533,10 @@ function answered(ok, explain, o){
   if (ok) xpPop(half);
   const bar = document.getElementById('gprog');
   if (bar) bar.innerHTML = G.fix ? fixBars(G) : gameBars();
-  else { app.querySelector('#gs .exbar').outerHTML = exBar((G.i + 1) / G.items.length, 'Round', combo); exMove(); }
-  const plays = fbAfter(f, 'gnext-btn', ok && !o.read ? () => setTimeout(go, 250) : null);
+  else if (!G.bot) { app.querySelector('#gs .exbar').outerHTML = exBar((G.i + 1) / G.items.length, 'Round', combo); exMove(); }
+  const plays = fbAfter(f, 'gnext-btn', ok && !o.read && !G.bot ? () => setTimeout(go, 250) : null);
+  // Against Chacho he answers now, and the round goes on once he has been heard.
+  if (G.bot) return FX.botAnswer(ok, plays, ok && !o.read ? go : null);
   // Nothing to read: a right answer moves on by itself (Next is there for a kid who does not want to wait). The gate as always.
   if (ok && (gate || !o.read)) setTimeout(go, plays ? 5000 : gate && o.read && it.game !== 'type' ? 1900 : gate ? 1100 : 1400);
 }
@@ -4642,9 +4662,10 @@ function finishRound(){
   store.set(seenKey(), (store.get(seenKey()) || []).concat(G.items.map(x => x.id)).slice(-60));
   const R = { game: G.game, level: dash.girl.level, correct, total, missed: G.missed.slice(), right: G.right.slice(), second: G.half ? G.half.size : 0, pct,
     keep: saverOn() ? G.items.map(x => x.id) : [] };
-  const list = G.items.filter((x, k) => !G.res[k] && !(G.half && G.half.has(k))).slice(0, fixCap(pct));
+  const list = G.items.filter((x, k) => !G.res[k] && !(G.half && G.half.has(k))).slice(0, fixCap(pct)), bot = G.bot;
   G = null;
   saveRound(R);
+  if (bot) return FX.botEnd(R, bot);
   if (!list.length) return gameFinish(R);
   fixOffer({ n: list.length, title: R.game === 'mine' ? 'My words' : GAME_INFO[R.game].name, correct, total, skip: () => gameFinish(R), go: () => {
     G = { game: R.game, fix: true, parent: R, list: list.length, marks: [], items: list.map((x, i) => gameFixItem(x, i)), i: 0, res: [], missed: [], right: [], built: [], locked: false,
@@ -4683,6 +4704,7 @@ function gameFinish(R, f){
 }
 
 async function saveRound(R){
+  comeCount();
   const send = { game: R.game, level: R.level, correct: R.correct, total: R.total, missed: R.missed, right: R.right, second: R.second || 0 };
   try {
     setDash(await call('apiGameResult', session.name, session.pin, send.game, send.level, send.correct, send.total, send.missed, send.right, send.second));
@@ -4698,10 +4720,10 @@ async function saveRound(R){
 
 // ---------- The fun layer (specs/fun.md): Crunch Time, Oops, Chacho!, and the chest with three small goals a day ----------
 // Content: docs/fun/bank.js (EQ_FUN); the games, the chest and the postcards: docs/fun/play.js (FN); server: src/Fun.js.
-const FUN_V = 1;
+const FUN_V = 2;
 let funLoading = null;
 function loadFun(){
-  if (window.EQ_FUN && typeof FN === 'object') return Promise.resolve();
+  if (funOn()) return Promise.resolve();
   const one = file => new Promise((res, rej) => {
     const s = document.createElement('script');
     s.async = false;
@@ -4710,8 +4732,13 @@ function loadFun(){
     s.onerror = () => { s.remove(); rej(new Error('Could not load the game. Check the connection and try again.')); };
     document.head.appendChild(s);
   });
-  return funLoading = funLoading || Promise.all([one('bank.js'), one('play.js')]).catch(e => { funLoading = null; throw e; });
+  return funLoading = funLoading || Promise.all([one('bank.js'), one('play.js'), one('extra.js')]).catch(e => { funLoading = null; throw e; });
 }
+const funOn = () => !!window.EQ_FUN && typeof FN === 'object' && typeof FX === 'object';
+// Between two questions: now and then Chacho bursts in first (docs/fun/extra.js). o: the round (G or MS), i: the question just answered, of n.
+function stepOn(o, ok, i, n, next){ if (ok && dash && dash.fun && funOn() && FX.burst(o, i, n, next)) return; next(); }
+// The twist of the day, for games played alone; renderDash clears it.
+function twistOn(){ if (funOn()) FX.twistOn(); }
 // k: crunch, oops or chest. Every button with data-fun opens it.
 async function openFun(k){
   if (!dash) return;
@@ -4721,10 +4748,12 @@ async function openFun(k){
   loading();
   try { await loadFun(); }
   catch(e){ toast(e.message, true); return renderDash(); }
+  if (k === 'chest') FX.leave(); else twistOn();
   FN[k]();
 }
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-fun]'); if (b) { e.stopPropagation(); openFun(b.dataset.fun); } }, true);
 async function funSave(R, args){
+  comeCount();
   // The id makes a round that is sent again (a lost answer, the offline list) count once.
   args = args.concat([Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10)]);
   try {
@@ -4747,7 +4776,24 @@ function goalsLine(f){
   return f.waiting ? ['Your chest is open!', 'התיבה שלכם נפתחה!'] : f.earned ? ['All 3 goals done', 'כל המטרות הושלמו'] : left === 3 ? ['3 goals open it', 'שלוש מטרות'] : [left + ' more goal' + (left > 1 ? 's' : ''), left > 1 ? 'עוד שתי מטרות' : 'עוד מטרה אחת'];
 }
 // On a finish screen: how far the chest is. It is drawn again when the server has answered (goalsRefresh).
-function goalStrip(){
+// The comeback quest on the same screens: how many practices are left, and "Your 12-day streak is back!" once.
+// A practice has just ended and is on its way: it counts already (the answer brings the real number).
+function comeCount(){ const c = dash && dash.comeback; if (c && !c.back) c.have = Math.min(c.need, c.have + 1); }
+// [English, Hebrew] while the streak is asleep.
+function comeText(c){
+  const k = c.need - c.have;
+  return k < 1 ? ['Your ' + c.days + '-day streak is waking up', 'הרצף של ' + c.days + ' ימים מתעורר']
+    : [k + ' more practice' + (k > 1 ? 's' : '') + ' will wake up your ' + c.days + '-day streak', (k === 1 ? 'עוד תרגול אחד' : k === 2 ? 'עוד שני תרגולים' : 'עוד שלושה תרגולים') + ' והרצף של ' + c.days + ' ימים מתעורר'];
+}
+function comeStrip(){
+  const c = dash && dash.comeback;
+  if (!c || (c.back && store.get('eq_come_' + session.name) === dash.today)) return '<div id="comestrip" hidden></div>';
+  const [en, he] = c.back ? ['Your ' + c.days + '-day streak is back!', 'הרצף של ' + c.days + ' ימים חזר!'] : comeText(c);
+  if (c.back) { store.set('eq_come_' + session.name, dash.today); setTimeout(() => notes([[659, 0, .2, .05], [784, .12, .2, .05], [988, .24, .2, .05], [1319, .36, .5, .05]]), 300); }
+  return `<div class="glass goalstrip come${c.back ? ' hot' : ''}" id="comestrip"><img src="${cocoSrc(c.back ? 'celebrate' : 'sleepy')}" alt=""><span class="drow-main"><b>${en}</b>${heLine(he)}</span></div>`;
+}
+const goalStrip = () => comeStrip() + goalBtn();
+function goalBtn(){
   const f = dash && dash.fun;
   if (!f) return '';
   const n = goalsDone(f), t = f.waiting ? ['Your chest is open!', 'A postcard from Chacho is inside', 'התיבה נפתחה! מחכה בה גלויה מצ׳אצ׳ו']
@@ -4756,10 +4802,11 @@ function goalStrip(){
     <span class="gpips" aria-hidden="true">${f.goals.map((g, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</span>${icon('caret-right')}</button>`;
 }
 function goalsRefresh(){
-  const el = document.getElementById('goalstrip');
+  const el = document.getElementById('goalstrip'), co = document.getElementById('comestrip');
+  if (co) co.outerHTML = comeStrip();
   if (!el || !dash || !dash.fun) return;
   const was = Number(el.dataset.n), n = goalsDone(dash.fun);
-  el.outerHTML = goalStrip();
+  el.outerHTML = goalBtn();
   if (n <= was) return;
   document.getElementById('goalstrip').classList.add('up');
   announce(n + ' of 3 goals today');
@@ -4841,7 +4888,7 @@ async function flushPending(){
 
 // Read-aloud (Hear it, word taps, Read to me): Chacho's recordings in docs/say (tools/voice_google.py). The phone's own voice
 // only for a text without a recording, or when the recording cannot play (offline).
-const SAY_V = 6;
+const SAY_V = 7;
 let SAY = null, sayAudio = null, sayLoading = false;
 // FNV-1a of the lower-cased text with its spaces collapsed; the same function as sayKey in tools/voice-list.js.
 function sayKey(text){
@@ -4876,8 +4923,10 @@ function sayClip(text, o){
   a.onerror = fail;
   a.ontimeupdate = o.onTime ? () => { if (!over) o.onTime(a.currentTime); } : null;
   a.src = ASSETS + 'say/' + k + '.mp3?v=' + SAY_V;
-  a.preservesPitch = a.webkitPreservesPitch = true;
-  a.defaultPlaybackRate = a.playbackRate = o.rate || 1;
+  // The twist of the day: a squeaky or a giant Chacho, never for a question she has to hear or a speaker she taps (plain).
+  const tw = !o.plain && !o.rate && funOn() && FX.voiceRate();
+  a.preservesPitch = a.webkitPreservesPitch = !tw;
+  a.defaultPlaybackRate = a.playbackRate = tw || o.rate || 1;
   // Stopped by the next sound (AbortError) is not a failure: the phone's voice must not start because of it.
   a.play().catch(err => { if (err && err.name === 'AbortError') { if (!over) { over = true; if (o.onEnd) o.onEnd(); } return; } if (err && err.name === 'NotAllowedError') return end(); fail(); });
   return true;
@@ -5489,6 +5538,13 @@ function msReadPhone(spans, text, light, clear){
   speechSynthesis.speak(u);
 }
 
+// The next screen of a mission (Chacho may burst in after a right answer, docs/fun/extra.js).
+function msStep(){
+  const m = MS, si = m.si, on = () => { if (MS === m && m.si === si) { m.si++; m.sub = {}; msKeep(); msRender(); } };
+  const q = m.S[si] && m.S[si].t === 'q' && m.sub.done && m.sub.ok && !m.fix && !m.preview;
+  stepOn(m, q, si, m.S.length, on);
+}
+
 function msClick(e){
   const t = e.target.closest('button, [data-basket], [data-unspell], [data-deck], .w.pick');
   if (!t || !MS) return;
@@ -5500,7 +5556,7 @@ function msClick(e){
     const prev = MS.preview;
     msLeave(); return prev ? missionGallery() : renderDash();
   }
-  if (t.id === 'msnext') { if (sub.done && fbEarly()) return; msTouch(); MS.si++; MS.sub = {}; msKeep(); return msRender(); }
+  if (t.id === 'msnext') { if (sub.done && fbEarly()) return; msTouch(); return msStep(); }
   if (d.say != null) return sayWord(d.say);
   if (d.deck != null) return msDeck(d.deck);
   if (d.he) { MS.he = !MS.he; return msRender(); }
@@ -5996,6 +6052,7 @@ function msShort(it, g){
 // The mission on its way to the server (id and date): it is not opened again until the answer comes.
 let msSending = '';
 async function msSave(R, args){
+  comeCount();
   const key = msKey(), clear = () => { msSending = ''; const p = store.get(key); if (p && p.id === args[1] && p.date === args[0]) store.del(key); };
   msSending = args[1] + args[0];
   try {
@@ -6048,6 +6105,7 @@ async function startMissionReview(){
   msRender();
 }
 async function msSaveReview(R, correct, total){
+  comeCount();
   const status = (cls, html) => saveSt(R, cls, html);
   const missed = [], right = [];
   R.S.forEach((s, i) => { if (s.t !== 'q') return; const id = 'x:' + s.id + ':' + (s.qn + 1); (R.res[i] ? right : missed).push(id); });
@@ -6446,6 +6504,7 @@ function chatEnd(){
   CT.phase = 'end';
   CT.pet = chatPick(CHAT_PET.end);
   CT.seconds = Math.round((Date.now() - CT.t0) / 1000);
+  if (!CT.practice) comeCount();
   chatRender();
   if (CT.voice === CT.s.turns.length) confetti();
   if (CT.practice) return;
@@ -6586,8 +6645,10 @@ const chestChip = () => { const f = dash && dash.fun; return f ? `<button class=
 function togetherCard(){
   const h = duelsHome;
   if (!h) return '<div class="glass crew" id="together"></div>';
-  const all = playFriends(h), show = all.length > 4 ? all.slice(0, 3) : all;
-  return `<div class="glass crew" id="together">${show.map(friendTile).join('')}
+  // Chacho is always here to play (specs/fun.md): first when no friend is online, else after the friends.
+  const all = playFriends(h), bot = !!(dash && dash.fun), max = bot ? 3 : 4, show = all.length > max ? all.slice(0, max - 1) : all, on = all.some(f => f.online && f.ready);
+  const me = bot ? `<button class="fr" id="vschacho" aria-label="Play against Chacho"><span class="av"><span class="pet-face cocoface"><img src="${cocoSrc('happy')}" alt=""></span><i class="on"></i></span><b>Chacho</b><small class="ok">Always here</small></button>` : '';
+  return `<div class="glass crew" id="together">${on ? '' : me}${show.map(friendTile).join('')}${on ? me : ''}
     ${all.length > show.length ? `<button class="fr" id="allfriends"><span class="addc">+${all.length - show.length}</span><b>All</b><small>friends</small></button>` : ''}
     <button class="fr" id="duelcode"><span class="addc">${icon('user-plus')}</span><b>Code</b><small>Invite</small></button></div>`;
 }
@@ -6704,7 +6765,7 @@ function gamesPanel(d){
   // A1 and A2 kids see no XP numbers (finding 11): the chip says it in words once the pet has eaten enough for today.
   const chip = lowKid() ? (full ? `<span class="chip teal">${icon('check')} Your pet is full today</span>` : '')
     : `<span class="chip ${full ? 'teal' : 'orange'}">${icon('lightning')} ${g.todayXp}/${g.dayCap} XP</span>`;
-  return `<div class="glass solo"><div class="row-flex between"><span class="label">Play alone${heLine(heOf('Play alone'))}</span>${chip}</div>
+  return `<div class="glass solo"><div class="row-flex between"><span class="label">Play alone${heLine(heOf('Play alone'))}</span>${d.fun && funOn() ? FX.chip() : chip}</div>
     ${d.fun ? `<div class="solo2">${[['crunch', 'eat', 'Crunch Time', 'Fast pairs'], ['oops', 'oops', 'Oops, Chacho!', 'Fix his words']].map(([k, po, n, s]) => `<button class="soft gf ${k}" data-fun="${k}"><img src="${cocoSrc(po)}" alt=""><span><b>${n}</b>${heOn() ? heLine(heOf(n)) : `<small>${s}</small>`}</span></button>`).join('')}</div>` : ''}
     <div class="solo4">${Object.keys(GAME_INFO).map(k => `<button class="soft gt ${k === rec ? 'rec' : ''}" data-game="${k}" aria-label="${GAME_INFO[k].name}: ${GAME_INFO[k].desc}${k === rec ? ' (warm-up)' : ''}">
       <span class="tile ${GAME_INFO[k].tile}">${icon(GAME_INFO[k].icon, 'duotone')}</span><b>${GAME_INFO[k].name}</b>${heLine(heOf(GAME_INFO[k].name))}</button>`).join('')}</div></div>`;
@@ -6725,6 +6786,7 @@ function bindTogether(){
       if (t.dataset.rematch) return duelRematch(t.dataset.rematch);
       if (t.dataset.friend) return inviteSheet(t.dataset.friend);
       if (t.dataset.dot) { const st = document.getElementById('pstage'), c = st && st.children[t.dataset.dot]; return c && st.scrollTo({ left: c.offsetLeft - st.children[0].offsetLeft, behavior: 'smooth' }); }
+      if (t.id === 'vschacho') return startGame('chacho');
       if (t.id === 'allfriends') return friendsSheet();
       if (t.id === 'duelcode') return codeSheet();
       if (t.id === 'tugopen') return tugSheet();
@@ -6917,6 +6979,7 @@ async function replyDuel(code, reply){
 // From a notification, a shared link or a row on the home screen.
 async function openDuel(code){
   if (!session) { pendingDuel = code; return; }
+  if (funOn()) FX.leave();
   loading();
   try { routeDuel(await dcall('apiDuelPoll', code, null)); }
   catch(e){
@@ -6938,6 +7001,7 @@ async function duelRematch(code){
 
 // Where a duel goes next, from its state and the kid's role in it.
 function routeDuel(v){
+  if (funOn()) FX.leave();
   if (!v) return renderDash();
   const me = duelMe(v);
   if (v.state === 'done') return duelResult(v);
@@ -7513,7 +7577,7 @@ function prefetch(){
     // Her level's talks with Chacho (the mission's talk and today's home scene); Chacho's face for the talk screen.
     if (dash && dash.chat) { urls.push(abs(ASSETS + 'talk/' + (MS_FILES[dash.girl.level] || 'a2') + '.js?v=' + TALK_V)); ['happy', 'thinking', 'celebrate'].forEach(m => urls.push(abs(cocoSrc(m)))); }
     // The fun games and the faces they use, so they open without a connection too.
-    if (dash && dash.fun) { ['bank.js', 'play.js'].forEach(f => urls.push(abs(ASSETS + 'fun/' + f + '?v=' + FUN_V))); ['eat', 'oops', 'cool', 'laugh', 'surprised', 'shy'].forEach(m => urls.push(abs(cocoSrc(m)))); }
+    if (dash && dash.fun) { loadFun().then(() => { if (document.getElementById('pstage')) renderDash(); }).catch(() => {}); ['bank.js', 'play.js', 'extra.js'].forEach(f => urls.push(abs(ASSETS + 'fun/' + f + '?v=' + FUN_V))); ['eat', 'oops', 'cool', 'laugh', 'surprised', 'shy'].forEach(m => urls.push(abs(cocoSrc(m)))); }
     sw.postMessage({ type: 'precache', urls });
   });
 }
@@ -7889,7 +7953,7 @@ function talkLearn(rows, me){
 
 // A word or sentence read aloud: Chacho's recording, or the phone's English voice.
 function sayWord(text){
-  if (sayClip(text, { phone: () => sayPhone(text) })) return;
+  if (sayClip(text, { plain: true, phone: () => sayPhone(text) })) return;
   sayPhone(text);
 }
 function sayPhone(text){
@@ -10449,6 +10513,7 @@ function renderDash(){
   if (MS) msLeave();
   if (NE) nestLeave();
   G = null; speechStop(); stopDuel();
+  if (funOn()) FX.leave();
   try { performance.mark('eq-dash'); } catch(e){}
   const d = dash, s = d.stats;
   if (d.duels) duelsHome = d.duels;
@@ -10592,7 +10657,8 @@ function homeTop(d){
 }
 // The streak in words, with the pet: "3 days in a row" (nothing before the first day).
 function streakLine(d){
-  const n = d.stats.streak;
+  const n = d.stats.streak, c = d.comeback;
+  if (c && !c.back) { const t = comeText(c); return `<div class="pstreak">${icon('fire', 'duotone')}<span>${t[0]}</span></div>${heOn() ? `<div class="pstreak" style="margin-top:0">${heLine(t[1])}</div>` : ''}`; }
   if (!n) return '';
   const he = n === 1 ? 'יום אחד ברצף' : n === 2 ? 'יומיים ברצף' : n + ' ימים ברצף';
   return `<div class="pstreak">${icon('fire', 'duotone')}<span>${n} day${n > 1 ? 's' : ''} in a row</span>${heLine(he)}</div>`;

@@ -45,6 +45,19 @@ for (const lv of ['a1', 'a2', 'b1', 'b2', 'c1']) {
   });
 }
 
+// Chacho bursts in, the twists and the round against Chacho (docs/fun/extra.js).
+const MOVES = ['sneeze', 'peek', 'side', 'up', 'across'];
+Object.entries(F.bursts).forEach(([lv, list]) => list.forEach(([pose, move, text, he], i) => {
+  const where = 'burst ' + lv + ' ' + (i + 1);
+  if (!has('coco', pose)) bad(where, 'no pose ' + pose);
+  if (MOVES.indexOf(move) < 0) bad(where, 'no move ' + move);
+  if (text.length > (lv === 'low' ? 60 : 105)) bad(where, text.length + ' characters');
+  if (lv === 'low' && !/[\u0590-\u05ff]/.test(he || '')) bad(where, 'no Hebrew');
+  if (/coco/i.test(text) || BLOCK.test(text)) bad(where, 'a word that must not be there');
+}));
+if (F.twists.length !== 7) bad('twists', F.twists.length + ', not seven');
+F.jokes.concat(...Object.values(F.versus)).forEach(t => { if (t.length > 60 || BLOCK.test(t)) bad('line', t); });
+
 F.cards.forEach((c, i) => {
   const where = 'card ' + (i + 1);
   if (!has('nest/places', c.place)) bad(where, 'no place ' + c.place);

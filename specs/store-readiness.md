@@ -98,7 +98,7 @@ What a kid wrote at the Writer's Desk is kept a year (`retentionSweep`).
 - Activity: tasks and missions with scores and time spent, game rounds (with the ids of the items missed and answered right,
   for the review and the item stats), items for review, gate challenges (with their item ids),
   level tests, duels and their answers, duo streaks, the postcards from Chacho's chest (tab `Postcards`: the day, the number, when it was
-  opened; specs/fun.md, free and never random), shop purchases (coins), what the pet wears, saved words, bonus XP.
+  opened; specs/fun.md, free and never random), the missed days a comeback quest closed (a bonus row without XP), shop purchases (coins), what the pet wears, saved words, bonus XP.
   Chacho's Nest: the day played and, for each word of the day, whether it was found on the first try (Log.Detail, for the
   review days); deleted with the kid's Log rows. Today's Nest screen time (`Girls.NestTime`: a date and a number of seconds,
   overwritten each day). The parents' weekly sentence (`src/Learned.js`) is computed from these rows on every read; nothing

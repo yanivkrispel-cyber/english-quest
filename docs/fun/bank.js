@@ -202,6 +202,56 @@ window.EQ_FUN = {
     ]
   },
 
+  // ---------- Chacho bursts in (docs/fun/extra.js): [pose, how he comes in, what he says, its Hebrew for A1 and A2] ----------
+  bursts: {
+    low: [
+      ['sneeze', 'sneeze', 'Achoo! Sorry. Are my feathers on your screen?', 'אפצ׳י! סליחה. הנוצות שלי על המסך שלכם?'],
+      ['whisper', 'peek', 'Do not look at me. I am not here.', 'אל תסתכלו עליי. אני לא כאן.'],
+      ['dance', 'side', 'I need to dance now. One, two, three. Thank you!', 'אני חייב לרקוד עכשיו. אחת, שתיים, שלוש. תודה!'],
+      ['eat', 'side', 'Crunch, crunch. What? I am listening!', 'קראנץ׳, קראנץ׳. מה? אני מקשיב!'],
+      ['thinking', 'up', 'What has four legs but cannot walk? A table!', 'מה עומד על ארבע רגליים ולא יכול ללכת? שולחן!'],
+      ['laugh', 'up', 'Why is six afraid of seven? Because seven ate nine!', 'למה שש מפחדת משבע? כי שבע אכלה את תשע! באנגלית ״אכלה״ נשמע כמו ״שמונה״.'],
+      ['sleepy', 'side', 'I am not sleeping. I am thinking with my eyes closed.', 'אני לא ישן. אני חושב בעיניים עצומות.'],
+      ['shout', 'up', 'Hello! Is this the way to the kitchen?', 'שלום! זאת הדרך למטבח?'],
+      ['fly', 'across', 'Hello! I am only flying past. Goodbye!', 'שלום! אני רק עובר כאן. להתראות!'],
+      ['whisper', 'side', 'Psst. You are very good at this. Do not tell the lion.', 'פססט. אתם ממש טובים בזה. אל תספרו לאריה.'],
+      ['cool', 'up', 'I have new sunglasses. I cannot see anything!', 'יש לי משקפי שמש חדשים. אני לא רואה כלום!'],
+      ['confused', 'side', 'I wanted to tell you something. What was it? Oh yes. Hello!', 'רציתי להגיד לכם משהו. מה זה היה? אה, כן. שלום!'],
+      ['thumbs', 'up', 'I counted your right answers. One, two, many!', 'ספרתי את התשובות הנכונות שלכם. אחת, שתיים, הרבה!'],
+      ['surprised', 'peek', 'Oh! This is not my house. Nice place!', 'אוי! זה לא הבית שלי. מקום יפה!']
+    ],
+    high: [
+      ['sneeze', 'sneeze', 'Achoo! Excuse me. I must be allergic to grammar. Not yours. Just grammar.'],
+      ['whisper', 'peek', 'Pretend I\'m not here. I\'m only checking the Wi-Fi.'],
+      ['dance', 'side', 'Sorry, I\'ve got a song stuck in my head. There\'s plenty of room in there.'],
+      ['eat', 'side', 'Don\'t mind me. I brought snacks. I didn\'t bring enough to share.'],
+      ['laugh', 'up', 'Why don\'t scientists trust atoms? Because they make up everything!'],
+      ['cheer', 'up', 'I used to be afraid of heights. Then I remembered I\'m a bird.'],
+      ['sleepy', 'side', 'I\'m not asleep. I\'m installing updates.'],
+      ['thinking', 'up', 'What\'s the longest word in English? "Smiles". There\'s a mile between the first letter and the last!'],
+      ['fly', 'across', 'Just flying through! Is it left or right for the crackers?'],
+      ['cool', 'side', 'I can\'t see a thing in these. That\'s the price of style.'],
+      ['confused', 'side', 'I came in here for a reason. No, it\'s gone. Carry on.'],
+      ['shy', 'up', 'I bought a dictionary, and every page was blank. I have no words.'],
+      ['thumbs', 'up', 'You\'re doing brilliantly. Two thumbs up! Well, one. The other wing is resting.'],
+      ['surprised', 'peek', 'Oh, it\'s you! I was looking for the kitchen. Nice questions, though.']
+    ]
+  },
+
+  // ---------- Twist of the day: one silly rule for the games played alone, a new one every day, all seven every week ----------
+  // [id, its name, its Hebrew]
+  twists: [['squeaky', 'Squeaky day', 'יום הקול המצייץ'], ['upside', 'Upside-down day', 'יום הפוך'], ['feathers', 'Feather day', 'יום הנוצות'], ['jelly', 'Jelly day', 'יום הג׳לי'],
+    ['giant', 'Giant voice day', 'יום הקול הענק'], ['disco', 'Disco day', 'יום הדיסקו'], ['bighead', 'Extra big day', 'יום ענקי']],
+
+  // ---------- Against Chacho: what he says after his own answer, and at the end ----------
+  versus: {
+    right: ['Phew! I was lucky.', 'Wow! I really knew that one!', 'Yes! A point for me!', 'I read that in a book.', 'Look at me! I am a clever parrot!'],
+    wrong: ['Oh. I was thinking about crackers.', 'Wait, can I try again?', 'My feathers were in my eyes.', 'That was my left wing. It is not very clever.', 'Hmm. It sounded right in my head.', 'I said that to make you laugh.'],
+    win: ['You win! I let you win. No, I did not.', 'You win! I want to be on your team.', 'You win! Can you teach me?'],
+    lose: ['I won! I am as surprised as you are.', 'I won! I think I was lucky. Play again?', 'I won! Please tell the lion.'],
+    draw: ['A draw! Half a cracker each?', 'A draw! We are both champions.']
+  },
+
   // ---------- The postcards: one a day for the three goals, in this order ----------
   // place (docs/nest/places), pose (docs/coco), e = A1 and A2, he = its Hebrew, h = B1 and up. Every kid gets them all.
   // jokes: what Chacho says at the end of a round of Oops, Chacho!

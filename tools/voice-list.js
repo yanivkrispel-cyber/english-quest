@@ -56,7 +56,8 @@ function main(){
   Object.entries(F.oops).forEach(([lv, list]) => list.forEach(([s, right, other, line]) => {
     add(s, null, lv); add(s.replace(/\*.+?\*/, right), null, lv); add(line, null, lv); other.forEach(w => add(w, null, lv));
   }));
-  F.jokes.forEach(t => add(t, 'listen', 'a1'));
+  F.jokes.concat(...Object.values(F.versus)).forEach(t => add(t, 'listen', 'a1'));
+  F.bursts.low.forEach(b => add(b[2], 'listen', 'a1')); F.bursts.high.forEach(b => add(b[2], 'listen', 'b1'));
   F.cards.forEach(c => { add(c.e, 'listen', 'a2'); add(c.h, 'listen', 'b1'); });
 
   const { missions, count } = require(path.join(APP, 'test', 'missions-check.js')).load();

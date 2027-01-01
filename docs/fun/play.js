@@ -403,7 +403,7 @@ function oopsPick(o, b){
     o.disabled = true; o.classList.add('off', 'shake');
     notes([[247, 0, .16, .05, 'triangle']]);
     hop(byId('fnco'), 'confused');
-    speak(o.dataset.v);
+    sayClip(o.dataset.v, { plain: true });
     return hint('Hmm, that is silly too! Try another word.', 'גם זה מצחיק! נסו מילה אחרת.', true);
   }
   O.st = 2;
@@ -455,8 +455,8 @@ function oopsEnd(){
 // ---------- The chest and the postcards ----------
 const GOALS = {
   mission: { pic: 'target', t: 'Finish a mission', he: 'מסיימים משימה', go: () => { dashTab = 'today'; renderDash(); } },
-  crunch: { coco: 'eat', t: n => 'Get ' + n + ' crackers in Crunch Time', he: n => 'אוספים ' + n + ' קרקרים במשחק המהירות', go: () => crunch() },
-  oops: { coco: 'oops', t: n => 'Fix Chacho ' + n + ' times', he: n => 'מתקנים את צ׳אצ׳ו ' + n + ' פעמים', go: () => oops() },
+  crunch: { coco: 'eat', t: n => 'Get ' + n + ' crackers in Crunch Time', he: n => 'אוספים ' + n + ' קרקרים במשחק המהירות', go: () => openFun('crunch') },
+  oops: { coco: 'oops', t: n => 'Fix Chacho ' + n + ' times', he: n => 'מתקנים את צ׳אצ׳ו ' + n + ' פעמים', go: () => openFun('oops') },
   right: { pic: 'game-controller', t: n => 'Get ' + n + ' right answers in the games', he: n => n + ' תשובות נכונות במשחקים', go: () => startGame(warmupGame(dash)) },
   talk: { pic: 'chats-circle', t: 'Talk to Chacho', he: 'מדברים עם צ׳אצ׳ו', go: () => startChat() }
 };

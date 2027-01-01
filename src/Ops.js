@@ -12,7 +12,7 @@
 // - sheetSafe: the guard against formulas in text copied into the Google Sheet (cfWriteSheets in Relay.js).
 
 // The parts of the app the phone counts (useNote in Index.html sends these ids).
-var USE_FEATURES = { mission: 'Mission', review: 'Mission review', game: 'Games', crunch: 'Crunch Time', oops: 'Oops, Chacho!', chest: 'Chest and postcards', talk: 'Talk with Chacho', duel: 'Word Duel',
+var USE_FEATURES = { mission: 'Mission', review: 'Mission review', game: 'Games', crunch: 'Crunch Time', oops: 'Oops, Chacho!', chest: 'Chest and postcards', versus: 'Against Chacho', burst: 'Chacho bursts in', twist: 'Twist of the day switched off', talk: 'Talk with Chacho', duel: 'Word Duel',
   boss: 'Boss Battle', talktap: 'Talk & Tap', tug: 'Tug of War', shop: 'Shop', studio: 'Studio', words: 'My words',
   journey: 'Journey tab', play: 'Play tab', pet: 'Pet tab', me: 'Me tab', test: 'Level test', gate: 'Gate challenge',
   nest: 'Nest lesson', playground: 'Nest playground' };
