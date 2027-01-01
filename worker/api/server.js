@@ -362,7 +362,7 @@ var CATALOG = {"grammar":{"a1":[{"t":"Present simple forms of 'to be': am/is/are
 
 var TZ = 'Asia/Jerusalem';
 var START_DATE = '2026-10-08';
-var SETUP_VERSION = 'v30';
+var SETUP_VERSION = 'v31';
 // The production web app (Apps Script deployment) that the Pages front end calls.
 // The kids' front end (Cloudflare, docs/). Until 2026-10 it was https://yanivkrispel-cyber.github.io/english-quest/.
 var PUBLIC_URL = 'https://coco.coachkrispel.com/';
@@ -429,7 +429,11 @@ var HEADERS = {
     'Hebrew',
     // Nest.js (package B, coco-voice SETUP v24): NestHebrew = the parent's switch for Chacho's Hebrew guidance (empty = auto, on, off).
     'NestHebrew'],
-  Games: ['Timestamp', 'Girl', 'Date', 'Game', 'Level', 'Correct', 'Total', 'XP', 'Missed', 'Right'],
+  Games: ['Timestamp', 'Girl', 'Date', 'Game', 'Level', 'Correct', 'Total', 'XP', 'Missed', 'Right',
+    // Fun.js: Crunch Time's crackers, or the sentences fixed in Oops, Chacho!
+    'Score'],
+  // Chacho's chest (Fun.js): one postcard a day at most; Opened = the day the kid opened it.
+  Postcards: ['Timestamp', 'Girl', 'Date', 'Card', 'Opened'],
   Review: ['Girl', 'Items'],
   Gates: ['Timestamp', 'Girl', 'Date', 'From', 'To', 'Correct', 'Total', 'Passed', 'Tasks', 'XP', 'Missed', 'Right'],
   Assignments: ['Girl', 'Date', 'Section', 'Level', 'Title', 'URL'],
@@ -527,7 +531,7 @@ function api() {
   apiAdminAddGroup: apiAdminAddGroup, apiAdminAddKid: apiAdminAddKid, apiAdminSettings: apiAdminSettings, apiAdminNestAll: apiAdminNestAll, apiAdminParentPin: apiAdminParentPin,
   apiPushSubscribe: apiPushSubscribe, apiPushMessage: apiPushMessage, apiAdminTestPush: apiAdminTestPush,
   apiParentPushSubscribe: apiParentPushSubscribe, apiParentPushPrefs: apiParentPushPrefs, apiParentPushTest: apiParentPushTest,
-  apiGameResult: apiGameResult, apiSetPet: apiSetPet, apiKidHebrew: apiKidHebrew, apiParentKidHebrew: apiParentKidHebrew, apiGateResult: apiGateResult,
+  apiGameResult: apiGameResult, apiFunResult: apiFunResult, apiChestOpen: apiChestOpen, apiSetPet: apiSetPet, apiKidHebrew: apiKidHebrew, apiParentKidHebrew: apiParentKidHebrew, apiGateResult: apiGateResult,
   apiDuelHome: apiDuelHome, apiDuelInvite: apiDuelInvite, apiDuelJoin: apiDuelJoin, apiDuelReply: apiDuelReply,
   apiDuelCancel: apiDuelCancel, apiDuelSolo: apiDuelSolo, apiDuelPoll: apiDuelPoll, apiDuelFinish: apiDuelFinish, apiDuelHelped: apiDuelHelped,
   apiDuoInvite: apiDuoInvite, apiDuoAnswer: apiDuoAnswer, apiDuoNudge: apiDuoNudge, apiDuoEnd: apiDuoEnd,
@@ -623,7 +627,7 @@ function apiPublic(groupId) {
 // Called when a kid taps her name, while she types her PIN: fills the cache.
 function apiWarm() {
   ensureSetup();
-  ['Girls', 'Assignments', 'Log', 'Rewards', 'Groups', 'Games', 'Review', 'Gates', 'Duels', 'Duos', 'Bonus', 'Shop', 'Wardrobe', 'Words'].forEach(readTable);
+  ['Girls', 'Assignments', 'Log', 'Rewards', 'Groups', 'Games', 'Review', 'Gates', 'Duels', 'Duos', 'Bonus', 'Shop', 'Wardrobe', 'Words', 'Postcards'].forEach(readTable);
   return true;
 }
 
@@ -1239,6 +1243,7 @@ function buildDashboard(kid) {
     placement: placementInfo(kid),
     games: gameStats(kid, t, owned['word-saver']),
     chat: pending || nest ? null : chatInfo(kid, t),
+    fun: pending || nest ? null : funInfo(kid, t),
     // The parents' switches (Safety.js): speech recognition allowed, and the hour of her reminder (0 = none).
     mic: kidMicOn(kid), remind: kidRemindHour(kid),
     writing: pending || nest ? null : writingInfo(kid),
@@ -1437,7 +1442,7 @@ function installTriggers() {
 // Every 10 minutes during the day: refills the tables the cache lost (after 6 hours, or after a write), so
 // the first kid of the morning, or after a quiet hour, does not wait for the sheet. About 2 minutes of the
 // 90 minutes of trigger time a day.
-var WARM = { everyMin: 10, from: 7, to: 22, tables: ['Girls', 'Groups', 'Settings', 'Rewards', 'Assignments', 'Log', 'Games', 'Review', 'Gates', 'Duels', 'Duos', 'Bonus', 'Push', 'Shop', 'Wardrobe', 'Words'] };
+var WARM = { everyMin: 10, from: 7, to: 22, tables: ['Girls', 'Groups', 'Settings', 'Rewards', 'Assignments', 'Log', 'Games', 'Review', 'Gates', 'Duels', 'Duos', 'Bonus', 'Push', 'Shop', 'Wardrobe', 'Words', 'Postcards'] };
 function warmCache() {
   auditFlush();
   var h = Number(Utilities.formatDate(new Date(), TZ, 'H'));
@@ -5978,7 +5983,7 @@ function apiAdminEdit(pin, table, key, changes) {
 
 // Columns that hold a kid's name, and columns that hold a family (group) id.
 var KID_COLS = { Girls: ['Name'], Games: ['Girl'], Review: ['Girl'], Gates: ['Girl'], Assignments: ['Girl'], Log: ['Girl'], Push: ['Girl'],
-  Bonus: ['Girl'], Shop: ['Girl'], Wardrobe: ['Girl'], Words: ['Girl'], Flags: ['Girl'], Placements: ['Girl'], Chats: ['Girl'], Writing: ['Girl'],
+  Bonus: ['Girl'], Shop: ['Girl'], Wardrobe: ['Girl'], Words: ['Girl'], Flags: ['Girl'], Placements: ['Girl'], Chats: ['Girl'], Writing: ['Girl'], Postcards: ['Girl'],
   Duos: ['A', 'B'], Duels: ['Host', 'Guest'], Audit: ['Who'], Blocks: ['Girl', 'Blocked'], Reports: ['Girl', 'About'], Usage: ['Girl'], Errors: ['Girl'] };
 // Feedback: Who is the family id ('admin' for the admin); its Group column is the family's name, for reading the tab.
 var GROUP_COLS = { Groups: ['Id'], Rewards: ['Group'], ParentPush: ['Who'], Feedback: ['Who'], Audit: ['Group'], Plans: ['Group'], Reports: ['Group'] };
@@ -6425,12 +6430,12 @@ function inactiveSweep() {
 // - sheetSafe: the guard against formulas in text copied into the Google Sheet (cfWriteSheets in Relay.js).
 
 // The parts of the app the phone counts (useNote in Index.html sends these ids).
-var USE_FEATURES = { mission: 'Mission', review: 'Mission review', game: 'Games', talk: 'Talk with Chacho', duel: 'Word Duel',
+var USE_FEATURES = { mission: 'Mission', review: 'Mission review', game: 'Games', crunch: 'Crunch Time', oops: 'Oops, Chacho!', chest: 'Chest and postcards', talk: 'Talk with Chacho', duel: 'Word Duel',
   boss: 'Boss Battle', talktap: 'Talk & Tap', tug: 'Tug of War', shop: 'Shop', studio: 'Studio', words: 'My words',
   journey: 'Journey tab', play: 'Play tab', pet: 'Pet tab', me: 'Me tab', test: 'Level test', gate: 'Gate challenge',
   nest: 'Nest lesson', playground: 'Nest playground' };
 // Calls whose first argument is the kid's name and that check her PIN: only these carry her counts.
-var USE_CALLS = { apiDashboard: 1, apiGameResult: 1, apiMissionResult: 1, apiChatResult: 1, apiNestResult: 1, apiShop: 1 };
+var USE_CALLS = { apiDashboard: 1, apiGameResult: 1, apiFunResult: 1, apiChestOpen: 1, apiMissionResult: 1, apiChatResult: 1, apiNestResult: 1, apiShop: 1 };
 var OPS = { errKeepDays: 30, errPerDay: 300, queueMax: 2000, healthHours: 30, warnShare: 0.6 };
 // The pilot's written gate (specs/pilot.md): checked in the window from..to. At least week4Share% of the kids practise on
 // week4Days days or more in their fourth week, and the parents' NPS (from the Feedback stars) is at least nps.
@@ -6710,6 +6715,127 @@ function secureCode(n) {
 // return would be read as a formula there: a leading ' keeps it text (Sheets hides the ' and getValues() leaves it out).
 function sheetSafe(v) {
   return typeof v === 'string' && /^[=+\-@\t\r]/.test(v) ? "'" + v : v;
+}
+
+// ---- src/Fun.js ----
+// The fun layer (specs/fun.md): Crunch Time and Oops, Chacho!, three small goals a day, and Chacho's chest with a postcard.
+// - A round is a row in Games like the other games (game 'crunch', 'crunch-calm' or 'oops'), with Score: the crackers, or the
+//   sentences fixed. Correct / Total stay on the scale of ten questions, so a fast round never outweighs the other games.
+// - The goals are worked out from the day's rows, nothing is stored for them. When all three are done, one row in Postcards
+//   is added for the day (the next postcard in the fixed order: no chance, nothing to buy, a missed day loses nothing);
+//   it waits, closed, until the kid opens the chest.
+// - Nest kids and kids before their level test have none of this.
+
+var FUN_GAMES = ['crunch', 'crunch-calm', 'oops'];
+// cards: how many postcards docs/fun/bank.js has (test/fun-check.js compares). After the last one the album starts again in gold.
+var FUN = { cards: 45, crackers: 10, fixes: 3, rights: 10, maxPairs: 90, oops: 5, crunchXp: 10 };
+
+// score: crackers (crunch) or sentences fixed (oops). correct / total: right on the first try, out of the pairs or sentences met.
+// saveId (from the phone) makes a round that is sent again count once.
+function apiFunResult(name, pin, game, level, correct, total, score, saveId) {
+  var kid = auth(name, pin);
+  if (FUN_GAMES.indexOf(game) < 0 || isNest(kid)) throw new Error('Unknown game');
+  if (pendingLevelTest(kid)) throw new Error('Take the level test first.');
+  correct = Math.round(Number(correct)); total = Math.round(Number(total)); score = Math.round(Number(score));
+  // A pair is one cracker, or two in a run; a round of Oops, Chacho! always fixes all its sentences.
+  var fits = game === 'oops' ? total === FUN.oops && score === total : total <= FUN.maxPairs && score >= total && score <= total * 2;
+  if (!(total >= 1 && correct >= 0 && correct <= total && fits)) throw new Error('Invalid score');
+  if (LEVELS.indexOf(level) < 0) level = kid.Level;
+  var t = today(), before = funBest(kid.Name, level), xp;
+  var sid = /^[A-Za-z0-9-]{8,40}$/.test(String(saveId || '')) ? 'FS:' + saveId : '', cache = CacheService.getScriptCache();
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    var seen = sid ? cache.get(sid) : null;
+    if (seen !== null) xp = Number(seen) || 0;
+    else {
+    var used = kidRowsFresh('Games', kid.Name).filter(function (g) { return g.Date === t; })
+      .reduce(function (a, g) { return a + (Number(g.XP) || 0); }, 0);
+    xp = game === 'oops' ? correct * GAME_XP.right + (correct === total && total >= FUN.oops ? GAME_XP.perfect : 0) : Math.min(FUN.crunchXp, Math.floor(correct / 2));
+    xp = Math.max(0, Math.min(xp, GAME_XP.dayCap - used));
+    var of = Math.min(total, 10);
+    appendRow('Games', { Timestamp: new Date(), Girl: kid.Name, Date: t, Game: game, Level: level,
+      Correct: Math.round(correct / total * of), Total: of, XP: xp, Missed: '', Right: '', Score: score });
+    if (sid) cache.put(sid, String(xp), 21600);
+    }
+  } finally {
+    lock.releaseLock();
+  }
+  try { duoAfterPractice(kid.Name); } catch (e) { console.error(e); }
+  var dash = buildDashboard(findGirl(kid.Name));
+  dash.gameXp = xp;
+  dash.funBest = game === 'crunch' ? { was: before, now: Math.max(before, score), isNew: before > 0 && score > before } : null;
+  return dash;
+}
+
+// Her best Crunch Time at a level, in crackers (the calm mode has no best).
+function funBest(name, level) {
+  return kidRows('Games', name).reduce(function (m, g) {
+    return g.Game === 'crunch' && g.Level === level ? Math.max(m, Number(g.Score) || 0) : m;
+  }, 0);
+}
+
+// The day's three goals, the same for every kid that day: the mission, one of the two new games, and a changing third.
+function funGoals(kid, t) {
+  var n = Math.abs(daysBetween(START_DATE, t));
+  var first = n % 2 ? 'oops' : 'crunch', other = n % 2 ? 'crunch' : 'oops', third = ['right', 'talk', other][n % 3];
+  if (third === 'talk' && !chatInfo(kid, t)) third = 'right';
+  var games = kidRows('Games', kid.Name).filter(function (g) { return g.Date === t; });
+  var sum = function (list, field, ok) { return games.reduce(function (a, g) { return list.indexOf(g.Game) >= 0 && (!ok || ok(g)) ? a + (Number(g[field]) || 0) : a; }, 0); };
+  var HAVE = {
+    mission: function () { return [kidRows('Log', kid.Name).some(function (l) { return l.DoneOn === t; }) ? 1 : 0, 1]; },
+    crunch: function () { return [sum(['crunch', 'crunch-calm'], 'Score'), FUN.crackers]; },
+    oops: function () { return [sum(['oops'], 'Score'), FUN.fixes]; },
+    right: function () { return [sum(GAMES.concat(['mine', 'review']), 'Correct'), FUN.rights]; },
+    talk: function () { return [kidRows('Chats', kid.Name).some(function (r) { return r.Date === t; }) ? 1 : 0, 1]; }
+  };
+  return ['mission', first, third].map(function (k) {
+    var v = HAVE[k]();
+    return { k: k, have: Math.min(v[0], v[1]), need: v[1], done: v[0] >= v[1] };
+  });
+}
+
+// For the dashboard. The day's postcard is given here, the moment the third goal is done (one row a day at most).
+function funInfo(kid, t) {
+  var goals = funGoals(kid, t), rows = kidRows('Postcards', kid.Name);
+  var today_ = function (list) { return list.some(function (r) { return r.Date === t; }); };
+  if (goals.every(function (g) { return g.done; }) && !today_(rows)) {
+    var lock = LockService.getScriptLock();
+    lock.waitLock(20000);
+    try {
+      var fresh = kidRowsFresh('Postcards', kid.Name);
+      if (!today_(fresh)) appendRow('Postcards', { Timestamp: new Date(), Girl: kid.Name, Date: t, Card: fresh.length + 1, Opened: '' });
+    } finally { lock.releaseLock(); }
+    rows = kidRows('Postcards', kid.Name);
+  }
+  return { goals: goals, earned: today_(rows), waiting: rows.filter(function (r) { return !r.Opened; }).length,
+    cards: rows.filter(function (r) { return r.Opened; }).length, of: FUN.cards, best: funBest(kid.Name, kid.Level) };
+}
+
+// Opens the oldest closed chest: the number of its postcard (1, 2, 3...; past FUN.cards the same pictures in gold).
+// want: the number the phone expects. If it is open already (the answer got lost, or a second tap), it is shown again.
+function apiChestOpen(name, pin, want) {
+  var kid = auth(name, pin), card = 0;
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    invalidate('Postcards');
+    var sh = sheet('Postcards'), v = sh.getDataRange().getValues(), head = v[0];
+    var g = head.indexOf('Girl'), c = head.indexOf('Card'), o = head.indexOf('Opened');
+    for (var i = 1; i < v.length && !card; i++) {
+      if (String(v[i][g]).trim() !== kid.Name) continue;
+      if (String(v[i][o]) !== '') { if (Number(want) && Number(v[i][c]) === Number(want)) card = Number(want); continue; }
+      card = Number(v[i][c]) || 1;
+      sh.getRange(i + 1, o + 1).setValue(today());
+    }
+    invalidate('Postcards');
+  } finally {
+    lock.releaseLock();
+  }
+  if (!card) throw new Error('The chest opens after three goals.');
+  var dash = buildDashboard(findGirl(kid.Name));
+  dash.newCard = card;
+  return dash;
 }
 
 // ---- platform/overrides.js ----

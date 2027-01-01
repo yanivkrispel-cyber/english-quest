@@ -17,7 +17,7 @@ A sign-in opens on Today; a game, the shop, a talk or the map goes back to the t
 
 | Tab | What is on it |
 | --- | --- |
-| Today | `homeTop` (face, greeting, "98 coins" in words, refresh), `petHero` (the pet, its line, XP to grow or "Growing" for A1/A2, and the streak in words: `streakLine`, "3 days in a row"), `todayMain` (one Start under the mission's kids' title; done or no task says so, with one "Catch up a day" when days were missed), `homePills` (Talk with Chacho, and an invite or a warm-up game) |
+| Today | `homeTop` (face, greeting, "98 coins" in words, refresh), `petHero` (the pet, its line, XP to grow or "Growing" for A1/A2, and the streak in words: `streakLine`, "3 days in a row"), `todayMain` (one Start under the mission's kids' title; done or no task says so, with one "Catch up a day" when days were missed), `homePills` (Talk with Chacho, and an invite or Chacho's chest, specs/fun.md) |
 | Journey | the map (`renderMap`), now a tab: no back button |
 | Play | one screen since 2026-10-29 (`specs/play-tab.md`): friends, the stage (invites, duo streak, team quest, review, last games; swiped sideways), the four games |
 | Pet | the pet card (wardrobe, change pet, a warm-up game) and the shop card |

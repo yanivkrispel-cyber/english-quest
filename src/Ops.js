@@ -12,12 +12,12 @@
 // - sheetSafe: the guard against formulas in text copied into the Google Sheet (cfWriteSheets in Relay.js).
 
 // The parts of the app the phone counts (useNote in Index.html sends these ids).
-var USE_FEATURES = { mission: 'Mission', review: 'Mission review', game: 'Games', talk: 'Talk with Chacho', duel: 'Word Duel',
+var USE_FEATURES = { mission: 'Mission', review: 'Mission review', game: 'Games', crunch: 'Crunch Time', oops: 'Oops, Chacho!', chest: 'Chest and postcards', talk: 'Talk with Chacho', duel: 'Word Duel',
   boss: 'Boss Battle', talktap: 'Talk & Tap', tug: 'Tug of War', shop: 'Shop', studio: 'Studio', words: 'My words',
   journey: 'Journey tab', play: 'Play tab', pet: 'Pet tab', me: 'Me tab', test: 'Level test', gate: 'Gate challenge',
   nest: 'Nest lesson', playground: 'Nest playground' };
 // Calls whose first argument is the kid's name and that check her PIN: only these carry her counts.
-var USE_CALLS = { apiDashboard: 1, apiGameResult: 1, apiMissionResult: 1, apiChatResult: 1, apiNestResult: 1, apiShop: 1 };
+var USE_CALLS = { apiDashboard: 1, apiGameResult: 1, apiFunResult: 1, apiChestOpen: 1, apiMissionResult: 1, apiChatResult: 1, apiNestResult: 1, apiShop: 1 };
 var OPS = { errKeepDays: 30, errPerDay: 300, queueMax: 2000, healthHours: 30, warnShare: 0.6 };
 // The pilot's written gate (specs/pilot.md): checked in the window from..to. At least week4Share% of the kids practise on
 // week4Days days or more in their fourth week, and the parents' NPS (from the Feedback stars) is at least nps.

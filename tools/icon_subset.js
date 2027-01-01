@@ -4,7 +4,7 @@
 //   node tools/icon_subset.js           write the cut fonts, then node build-pages.js
 //   node tools/icon_subset.js --check   check that every icon the app asks for is in the cut fonts (test/ui-check.js runs it)
 // "Named" = every Phosphor name that appears as a word inside a quoted string or template in src/Index.html and
-// docs/nest/*.js (icon('star'), both sides of icon(a ? 'x' : 'y'), the CLAY_ICONS list, the SEC table, 'ph-' classes...).
+// docs/nest/*.js and docs/fun/*.js (icon('star'), both sides of icon(a ? 'x' : 'y'), the CLAY_ICONS list, the SEC table, 'ph-' classes...).
 // That keeps more than is strictly used (a sentence with "play" keeps the play icon), never less, as long as names are
 // written out whole: never build an icon name from pieces ('caret-' + dir).
 // The cut fonts go to a new folder each time (docs/fonts/phosphor-2.1.1-<hash of the names>/, named in
@@ -17,8 +17,8 @@ const WEIGHTS = { bold: 'Phosphor-Bold', duotone: 'Phosphor-Duotone' };
 const CACHE = path.join(os.tmpdir(), 'phosphor-2.1.1-full');
 
 function sources() {
-  const nest = path.join(ROOT, 'docs', 'nest');
-  const files = [path.join(ROOT, 'src', 'Index.html')].concat(fs.readdirSync(nest).filter(f => f.endsWith('.js')).map(f => path.join(nest, f)));
+  const js = d => fs.readdirSync(path.join(ROOT, 'docs', d)).filter(f => f.endsWith('.js')).map(f => path.join(ROOT, 'docs', d, f));
+  const files = [path.join(ROOT, 'src', 'Index.html')].concat(js('nest'), js('fun'));
   return files.map(f => fs.readFileSync(f, 'utf8')).join('\n');
 }
 // Words inside quoted strings and templates.

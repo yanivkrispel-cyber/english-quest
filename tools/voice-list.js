@@ -47,6 +47,18 @@ function main(){
   Object.entries(G.spot || {}).forEach(([lv, list]) => list.forEach(x => add(String(x[0]).replace(/\*(.*?)\*/, x[1] || ''), null, lv)));
   Object.entries(G.talk || {}).forEach(([lv, topics]) => Object.values(topics).forEach(list => list.forEach(x => add(x[0], null, lv))));
 
+  // The fun layer (specs/fun.md): the pairs of Crunch Time, Chacho's mixed-up sentences, the right ones, what he says about
+  // them, the words to choose from, and the postcards.
+  eval(fs.readFileSync(path.join(APP, 'docs', 'fun', 'bank.js'), 'utf8'));
+  const F = window.EQ_FUN;
+  F.crunch.pics.forEach(w => add(w, null, 'a1'));
+  ['a2', 'b1', 'b2', 'c1'].forEach(lv => F.crunch[lv].forEach(x => add(x[0], null, lv)));
+  Object.entries(F.oops).forEach(([lv, list]) => list.forEach(([s, right, other, line]) => {
+    add(s, null, lv); add(s.replace(/\*.+?\*/, right), null, lv); add(line, null, lv); other.forEach(w => add(w, null, lv));
+  }));
+  F.jokes.forEach(t => add(t, 'listen', 'a1'));
+  F.cards.forEach(c => { add(c.e, 'listen', 'a2'); add(c.h, 'listen', 'b1'); });
+
   const { missions, count } = require(path.join(APP, 'test', 'missions-check.js')).load();
   Object.entries(missions).forEach(([lv, list]) => list.forEach(m => {
     const walk = x => {

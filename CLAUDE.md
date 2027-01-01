@@ -308,6 +308,9 @@ buttons (a MutationObserver, so templates keep calling `icon()`). A new object i
 Exercise feel (2027-01-01, the owner: "תעשה התאמות לתרגילים לפי ההמלצות של דואלינגו", spec `specs/exercise-feel.md`): the answer
 sheet with Chacho, one smooth progress bar, 3/5/10 in a row, "Fix your mistakes" after the result is sent, a full mute, and
 Chacho reading the right sentence after an answer at A1 and A2 (864 new recordings, `SAY_V` 5). No server change.
+The fun layer, stage 1 (2027-01-01, the owner: "תבנה את הכל במקצועיות לפי ההמלצות", spec `specs/fun.md`): Crunch Time, Oops, Chacho!, three goals a day and
+Chacho's chest with postcards. Content `docs/fun/bank.js` (`node test/fun-check.js`), screens `docs/fun/play.js` (global `FN`, loaded on demand: raise `FUN_V`), server
+`src/Fun.js` (`node test/fun-sim.js`). Stages 2 and 3 of the plan are in the spec.
 The journey map (2026-10-29) is clay too: each world's six clay scenery pieces (`WORLD_ART`, `docs/icons/j-<level>-<name>.webp`,
 sheets `j-*` in ui-icons.json) fill the road's bays and bounce when tapped, the road is a clay path, stations are clay stones,
 and the gate is a clay castle (`j-gate-*`: shut, open with a glow, the summit's crown). The world strip shows each world's piece.

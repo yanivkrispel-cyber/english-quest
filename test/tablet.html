@@ -9,7 +9,7 @@ iframe{border:0;transform-origin:0 0}
 b{display:block;margin:4px 0}
 pre{white-space:pre-wrap;margin:12px 0 0}
 </style>
-<!-- The app on tablets (served by test/dev-server.js: http://localhost:8787/test/tablet.html?screen=today|journey|play|game|mission|answer|answer-wrong|redo|parent|parent-signin|parent-name|parent-family|parent-locked|parent-again|admin-signin|picker|signin|parent-he|nest-switch|nest-gate|nest-sleepy|nest|nest-meet|nest-phrase|nest-find|nest-move|nest-say|nest-done|nest-all|nest-living|nest-living-night|nest-living-many|nest-living-pet|gate|gate-type|talk-recast[&phones]).
+<!-- The app on tablets (served by test/dev-server.js: http://localhost:8787/test/tablet.html?screen=today|journey|play|crunch|crunch-play|oops|oops-pick|oops-done|chest|postcard|game|mission|answer|answer-wrong|redo|parent|parent-signin|parent-name|parent-family|parent-locked|parent-again|admin-signin|picker|signin|parent-he|nest-switch|nest-gate|nest-sleepy|nest|nest-meet|nest-phrase|nest-find|nest-move|nest-say|nest-done|nest-all|nest-living|nest-living-night|nest-living-many|nest-living-pet|gate|gate-type|talk-recast[&phones]).
      Each frame is the page size the tablet script picks, scaled to the real screen and drawn at 0.42. -->
 <div class="row" id="row"></div>
 <pre id="out">Loading…</pre>
@@ -94,6 +94,16 @@ async function show(f){
     if (screen === 'talk') { await ev('startChat()'); await new Promise(r => setTimeout(r, 2500)); ev('chatStop(); CT.phase = "ask"; chatRender()'); }
     if (screen === 'friend' || screen === 'block') { ev("dashTab = 'play'; renderDash()"); await new Promise(r => setTimeout(r, 2500)); ev(screen === 'friend' ? "inviteSheet('Noa')" : "blockSheet('Noa')"); }
     if (screen === 'game') await ev("startGame('match')");
+    // The fun layer (specs/fun.md): crunch = the first card, crunch-play = the board (calm, so it waits), oops / oops-pick / oops-done = a
+    // sentence before, while and after it is fixed, chest = the goals and the album with seven postcards, postcard = one of them open.
+    if (/^(crunch|oops|chest|postcard)/.test(screen)) {
+      if (screen === 'chest' || screen === 'postcard') ev('dash.fun.cards = 7; dash.fun.waiting = 1');
+      await ev(`openFun('${screen === 'postcard' ? 'chest' : screen.split('-')[0]}')`);
+      if (screen === 'crunch-play') ev('FN._.crunchStart(true)');
+      if (/^oops-/.test(screen)) ev("document.querySelector('.fn-w[data-x]').click()");
+      if (screen === 'oops-done') ev("[...document.querySelectorAll('.fn-slot .opt')].find(o => o.dataset.v === FN._.state().O.right).click()");
+      if (screen === 'postcard') ev("document.querySelector('[data-card=\"7\"]').click()");
+    }
     // The gate from the held-out bank (gate: the first question, gate-type: the last one, Type it), and a Talk recast.
     if (screen === 'gate' || screen === 'gate-type') {
       await ev("dash.journey.gate.state = 'open'; startGate()");

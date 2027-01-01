@@ -3,7 +3,7 @@
 
 var TZ = 'Asia/Jerusalem';
 var START_DATE = '2026-10-08';
-var SETUP_VERSION = 'v30';
+var SETUP_VERSION = 'v31';
 // The production web app (Apps Script deployment) that the Pages front end calls.
 // The kids' front end (Cloudflare, docs/). Until 2026-10 it was https://yanivkrispel-cyber.github.io/english-quest/.
 var PUBLIC_URL = 'https://coco.coachkrispel.com/';
@@ -70,7 +70,11 @@ var HEADERS = {
     'Hebrew',
     // Nest.js (package B, coco-voice SETUP v24): NestHebrew = the parent's switch for Chacho's Hebrew guidance (empty = auto, on, off).
     'NestHebrew'],
-  Games: ['Timestamp', 'Girl', 'Date', 'Game', 'Level', 'Correct', 'Total', 'XP', 'Missed', 'Right'],
+  Games: ['Timestamp', 'Girl', 'Date', 'Game', 'Level', 'Correct', 'Total', 'XP', 'Missed', 'Right',
+    // Fun.js: Crunch Time's crackers, or the sentences fixed in Oops, Chacho!
+    'Score'],
+  // Chacho's chest (Fun.js): one postcard a day at most; Opened = the day the kid opened it.
+  Postcards: ['Timestamp', 'Girl', 'Date', 'Card', 'Opened'],
   Review: ['Girl', 'Items'],
   Gates: ['Timestamp', 'Girl', 'Date', 'From', 'To', 'Correct', 'Total', 'Passed', 'Tasks', 'XP', 'Missed', 'Right'],
   Assignments: ['Girl', 'Date', 'Section', 'Level', 'Title', 'URL'],
@@ -168,7 +172,7 @@ function api() {
   apiAdminAddGroup: apiAdminAddGroup, apiAdminAddKid: apiAdminAddKid, apiAdminSettings: apiAdminSettings, apiAdminNestAll: apiAdminNestAll, apiAdminParentPin: apiAdminParentPin,
   apiPushSubscribe: apiPushSubscribe, apiPushMessage: apiPushMessage, apiAdminTestPush: apiAdminTestPush,
   apiParentPushSubscribe: apiParentPushSubscribe, apiParentPushPrefs: apiParentPushPrefs, apiParentPushTest: apiParentPushTest,
-  apiGameResult: apiGameResult, apiSetPet: apiSetPet, apiKidHebrew: apiKidHebrew, apiParentKidHebrew: apiParentKidHebrew, apiGateResult: apiGateResult,
+  apiGameResult: apiGameResult, apiFunResult: apiFunResult, apiChestOpen: apiChestOpen, apiSetPet: apiSetPet, apiKidHebrew: apiKidHebrew, apiParentKidHebrew: apiParentKidHebrew, apiGateResult: apiGateResult,
   apiDuelHome: apiDuelHome, apiDuelInvite: apiDuelInvite, apiDuelJoin: apiDuelJoin, apiDuelReply: apiDuelReply,
   apiDuelCancel: apiDuelCancel, apiDuelSolo: apiDuelSolo, apiDuelPoll: apiDuelPoll, apiDuelFinish: apiDuelFinish, apiDuelHelped: apiDuelHelped,
   apiDuoInvite: apiDuoInvite, apiDuoAnswer: apiDuoAnswer, apiDuoNudge: apiDuoNudge, apiDuoEnd: apiDuoEnd,
@@ -264,7 +268,7 @@ function apiPublic(groupId) {
 // Called when a kid taps her name, while she types her PIN: fills the cache.
 function apiWarm() {
   ensureSetup();
-  ['Girls', 'Assignments', 'Log', 'Rewards', 'Groups', 'Games', 'Review', 'Gates', 'Duels', 'Duos', 'Bonus', 'Shop', 'Wardrobe', 'Words'].forEach(readTable);
+  ['Girls', 'Assignments', 'Log', 'Rewards', 'Groups', 'Games', 'Review', 'Gates', 'Duels', 'Duos', 'Bonus', 'Shop', 'Wardrobe', 'Words', 'Postcards'].forEach(readTable);
   return true;
 }
 
@@ -880,6 +884,7 @@ function buildDashboard(kid) {
     placement: placementInfo(kid),
     games: gameStats(kid, t, owned['word-saver']),
     chat: pending || nest ? null : chatInfo(kid, t),
+    fun: pending || nest ? null : funInfo(kid, t),
     // The parents' switches (Safety.js): speech recognition allowed, and the hour of her reminder (0 = none).
     mic: kidMicOn(kid), remind: kidRemindHour(kid),
     writing: pending || nest ? null : writingInfo(kid),
@@ -1078,7 +1083,7 @@ function installTriggers() {
 // Every 10 minutes during the day: refills the tables the cache lost (after 6 hours, or after a write), so
 // the first kid of the morning, or after a quiet hour, does not wait for the sheet. About 2 minutes of the
 // 90 minutes of trigger time a day.
-var WARM = { everyMin: 10, from: 7, to: 22, tables: ['Girls', 'Groups', 'Settings', 'Rewards', 'Assignments', 'Log', 'Games', 'Review', 'Gates', 'Duels', 'Duos', 'Bonus', 'Push', 'Shop', 'Wardrobe', 'Words'] };
+var WARM = { everyMin: 10, from: 7, to: 22, tables: ['Girls', 'Groups', 'Settings', 'Rewards', 'Assignments', 'Log', 'Games', 'Review', 'Gates', 'Duels', 'Duos', 'Bonus', 'Push', 'Shop', 'Wardrobe', 'Words', 'Postcards'] };
 function warmCache() {
   auditFlush();
   var h = Number(Utilities.formatDate(new Date(), TZ, 'H'));

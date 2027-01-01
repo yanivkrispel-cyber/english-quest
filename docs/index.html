@@ -1513,6 +1513,31 @@ html:has(.tabbar) .netbar:not(.upd){bottom:calc(88px + env(safe-area-inset-botto
 .pdots button::before{content:'';width:7px;height:7px;border-radius:4px;background:rgba(60,58,105,.22)}
 .pdots button.on::before{width:18px;background:var(--primary)}
 .solo{padding:12px;border-radius:26px;flex:none}
+.solo2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
+.solo2 .gf{display:flex;align-items:center;gap:6px;padding:3px 6px 3px 3px;min-height:54px;border-radius:20px;font:inherit;color:var(--ink);cursor:pointer;text-align:left}
+.solo2 .gf.crunch{background:#ffedc2}
+.solo2 .gf.oops{background:#ffdcd6}
+.solo2 .gf img{width:44px;height:48px;object-fit:contain;flex:none}
+.solo2 .gf>span{display:block;min-width:0;line-height:1.15}
+.solo2 .gf b{display:block;font-size:14px;white-space:nowrap;letter-spacing:-.2px}
+.solo2 .gf small,.solo2 .gf .khe{display:block;font-size:13px;margin:1px 0 0;color:#4b5064;font-weight:700}
+.chestchip{font:inherit;font-size:14px;font-weight:800;cursor:pointer;min-height:38px;padding:2px 12px 2px 6px;border:0}
+.chestchip img{width:30px;height:30px;object-fit:contain}
+.chestchip.hot{background:#fde68a;color:#7c2d12}
+.hpill.chestpill.hot{border-color:#f59e0b;background:#fff4d1}
+.goalstrip{display:flex;align-items:center;gap:12px;width:100%;padding:10px 14px;border-radius:24px;font:inherit;color:var(--ink);text-align:left;cursor:pointer}
+.goalstrip>img{width:52px;height:52px;object-fit:contain;flex:none}
+.goalstrip .drow-main b{font-size:16px;white-space:normal}
+.goalstrip.hot{background:#fff1c9;border:2.5px solid #f59e0b}
+.goalstrip.hot>img{animation:hop .9s ease 3}
+.goalstrip.up{animation:petIn .4s cubic-bezier(.3,1.5,.5,1)}
+.gpips{display:flex;gap:5px;flex:none}
+.gpips i{width:13px;height:13px;border-radius:50%;background:rgba(60,58,105,.2)}
+.gpips i.on{background:#0f766e}
+@media (max-height:700px){.solo2 .gf{min-height:46px}.solo2 .gf img{width:38px;height:40px}.solo2+.solo4 .gt{padding:6px 2px 5px}.solo2+.solo4 .gt .khe{display:none}}
+@media (max-height:800px){.tv-play:has(.solo2) .spot .wk,.tv-play:has(.solo2) .spot .dbadge,.tv-play:has(.solo2) .spot .dstat,.tv-play:has(.solo2) .spot .flame small{display:none}.tv-play:has(.solo2) .spot .flamerow{margin-bottom:4px}.tv-play:has(.solo2) .spot .flamerow .duopet{width:62px;height:62px}.tv-play:has(.solo2) .spot .flame{width:66px;height:78px}}
+@media (max-width:375px){.solo2 .gf{gap:3px}.solo2 .gf b{font-size:13px}}
+.solo4 .tile.clay .cicon{width:108%;height:108%}
 .solo4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:8px}
 .solo4 .gt{position:relative;display:grid;justify-items:center;gap:4px;padding:10px 2px 8px;border-radius:20px;font:inherit;color:var(--ink);cursor:pointer}
 .solo4 .gt b{font-size:13px;white-space:nowrap}
@@ -1819,7 +1844,7 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{outline-offset:1
 .ansbox.ano .mtype,.slots.ano,.mspell .slot.no{border:2px dashed #e11d48;background:#ffe4e6}
 .mgaps .g.no::after{content:'\00d7';position:absolute;top:-8px;right:-6px;width:16px;height:16px;border-radius:50%;background:#fff;color:#be123c;font-size:14px;line-height:15px;text-align:center;box-shadow:0 2px 4px -1px rgba(38,40,80,.4)}
 #app [tabindex="-1"]:focus{outline:none}
-.gdock .btn .khe{color:inherit}
+.gdock .btn .khe,.fn .btn .khe,.fn-chest .btn .khe{color:inherit}
 .tok.wrongpick{border:2px dashed #be123c}
 .mgaps .g.no{outline:1.5px solid rgba(190,18,60,.55)}
 /* Progress: one bar for a mission and a solo round; the redo has a piece for each question. */
@@ -1924,7 +1949,7 @@ const store = {
 // The server is /api on this site (Cloudflare, specs/cloudflare.md). The old GitHub Pages address still calls Apps Script,
 // which passes the call on (src/Relay.js).
 // This copy of the app; the server can ask an older one to update (Settings.MinApp, src/Code.js doPost).
-const APP_V = '2027.01.01';
+const APP_V = '2027.01.02';
 const API_URL = /github.io$/.test(location.hostname) ? 'https:' + '/' + '/script.google.com/macros/s/AKfycbzN95JPrZcVFtwOc5yYpZLEh5fhySlDWHim1wAF_-3kdQpij1s6g4-ixld8NgK27HNI3w/exec' : '/api';
 // Every server call has a time limit (a stuck call never leaves a spinner turning), calls that only read
 // get one quiet second try, and errors from Google itself (not the app's own checks, like "Wrong PIN") read
@@ -1934,8 +1959,8 @@ const CALL_TWICE = { apiPublic: 1, apiDashboard: 1, apiParent: 1, apiTugCheck: 1
 const OPEN_CALLS = { apiDashboard: 1, apiParent: 1 };
 // Feature use (src/Ops.js, specs/pilot.md): which parts of the app the kid opened today, counted on the phone and sent with
 // her next call that checks her PIN (no call of its own, nothing third party). eq_use = { k: name, d: { day: { feature: n } } }.
-const USE_CALLS = { apiDashboard: 1, apiGameResult: 1, apiMissionResult: 1, apiChatResult: 1, apiNestResult: 1, apiShop: 1 };
-const USE_IDS = 'mission review game talk duel boss talktap tug shop studio words journey play pet me test gate nest playground'.split(' ');
+const USE_CALLS = { apiDashboard: 1, apiGameResult: 1, apiMissionResult: 1, apiChatResult: 1, apiNestResult: 1, apiShop: 1, apiFunResult: 1, apiChestOpen: 1 };
+const USE_IDS = 'mission review game crunch oops chest talk duel boss talktap tug shop studio words journey play pet me test gate nest playground'.split(' ');
 const dayIL = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Jerusalem' });
 function useNote(f){
   if (!session || !session.name || !USE_IDS.includes(f)) return;
@@ -2118,6 +2143,8 @@ function qPrompt(en, style){
   return `<div class="qprompt"${style ? ` style="${style}"` : ''}>${esc(en)}${heOn() ? sayBtn(en) : ''}${heLine(heOf(en))}</div>`;
 }
 const KHE = {
+  'Crunch Time': 'זוגות מהירים',
+  'Oops, Chacho!': 'אוי, צ׳אצ׳ו!',
   // Instructions in games and missions
   'What is this?': 'מה זה?',
   'Which word matches?': 'איזו מילה מתאימה?',
@@ -4658,6 +4685,7 @@ function gameFinish(R, f){
       ${saveLine(R)}
       ${R.missed.length ? '<div class="sub" style="font-size:13px;max-width:290px">The ones you missed will come back in another game, so you can learn them.</div>' : ''}
     </div>
+    ${goalStrip()}
     ${keep.length ? `<div class="glass panel keepwords" id="keepwords"><div class="row-flex between"><h2 style="font-size:16px">Save words</h2><span class="sub" style="margin:0;font-size:13px">for My words</span></div>
       <div class="keeplist mt-s" id="keeplist"><div class="mini-spin"></div></div></div>` : ''}
     <div class="stack" style="gap:10px">
@@ -4681,11 +4709,82 @@ async function saveRound(R){
     setDash(await call('apiGameResult', session.name, session.pin, send.game, send.level, send.correct, send.total, send.missed, send.right, send.second));
     homeStale = true;
     saveSt(R, '', icon('check') + (lowKid() ? (dash.gameXp && dash.pet ? ' Saved · ' + esc(dash.pet.name) + ' grew a little!' : ' Saved') : dash.gameXp ? ' Saved · +' + dash.gameXp + ' XP for ' + esc(dash.pet ? dash.pet.name : 'you') : ' Saved · XP is full for today'));
+    goalsRefresh();
     endThen(R, checkGrowth);
   } catch(e){
     queueResult(send);
     saveSt(R, 'err', icon('wifi-slash') + ' Saved on this phone. It will sync when you are online.');
   }
+}
+
+// ---------- The fun layer (specs/fun.md): Crunch Time, Oops, Chacho!, and the chest with three small goals a day ----------
+// Content: docs/fun/bank.js (EQ_FUN); the games, the chest and the postcards: docs/fun/play.js (FN); server: src/Fun.js.
+const FUN_V = 1;
+let funLoading = null;
+function loadFun(){
+  if (window.EQ_FUN && typeof FN === 'object') return Promise.resolve();
+  const one = file => new Promise((res, rej) => {
+    const s = document.createElement('script');
+    s.async = false;
+    s.src = ASSETS + 'fun/' + file + '?v=' + FUN_V;
+    s.onload = () => res();
+    s.onerror = () => { s.remove(); rej(new Error('Could not load the game. Check the connection and try again.')); };
+    document.head.appendChild(s);
+  });
+  return funLoading = funLoading || Promise.all([one('bank.js'), one('play.js')]).catch(e => { funLoading = null; throw e; });
+}
+// k: crunch, oops or chest. Every button with data-fun opens it.
+async function openFun(k){
+  if (!dash) return;
+  if (dash.levelTest) { toast('Do the level test first, then the games open', true); return renderDash(); }
+  if (!dash.fun) return renderDash();
+  G = null; if (CT) { chatStop(); CT = null; } speechStop(); stopDuel();
+  loading();
+  try { await loadFun(); }
+  catch(e){ toast(e.message, true); return renderDash(); }
+  FN[k]();
+}
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-fun]'); if (b) { e.stopPropagation(); openFun(b.dataset.fun); } }, true);
+async function funSave(R, args){
+  // The id makes a round that is sent again (a lost answer, the offline list) count once.
+  args = args.concat([Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10)]);
+  try {
+    setDash(await call('apiFunResult', session.name, session.pin, ...args));
+    homeStale = true;
+    saveSt(R, '', icon('check') + (lowKid() ? (dash.gameXp && dash.pet ? ' Saved · ' + esc(dash.pet.name) + ' grew a little!' : ' Saved') : dash.gameXp ? ' Saved · +' + dash.gameXp + ' XP for ' + esc(dash.pet ? dash.pet.name : 'you') : ' Saved · XP is full for today'));
+    goalsRefresh();
+    endThen(R, checkGrowth);
+  } catch(e){
+    if (e.app) return saveSt(R, 'err', icon('warning') + ' ' + esc(e.message));
+    queueResult({ fn: 'fun', args });
+    saveSt(R, 'err', icon('wifi-slash') + ' Saved on this phone. It will sync when you are online.');
+  }
+}
+const chestPic = `<img src="${ASSETS}icons/treasure-chest.webp?v=${ICONS_V}" alt="">`;
+const goalsDone = f => f.goals.filter(g => g.done).length;
+// The line about the chest: [English, Hebrew].
+function goalsLine(f){
+  const left = 3 - goalsDone(f);
+  return f.waiting ? ['Your chest is open!', 'התיבה שלכם נפתחה!'] : f.earned ? ['All 3 goals done', 'כל המטרות הושלמו'] : left === 3 ? ['3 goals open it', 'שלוש מטרות'] : [left + ' more goal' + (left > 1 ? 's' : ''), left > 1 ? 'עוד שתי מטרות' : 'עוד מטרה אחת'];
+}
+// On a finish screen: how far the chest is. It is drawn again when the server has answered (goalsRefresh).
+function goalStrip(){
+  const f = dash && dash.fun;
+  if (!f) return '';
+  const n = goalsDone(f), t = f.waiting ? ['Your chest is open!', 'A postcard from Chacho is inside', 'התיבה נפתחה! מחכה בה גלויה מצ׳אצ׳ו']
+    : f.earned ? ['All 3 goals done!', 'A new chest comes tomorrow', 'כל הכבוד! מחר מגיעה תיבה חדשה'] : [n + ' of 3 goals today', 'Three goals open Chacho\'s chest', 'שלוש מטרות פותחות את התיבה'];
+  return `<button class="glass goalstrip${f.waiting ? ' hot' : ''}" id="goalstrip" data-fun="chest" data-n="${n}">${chestPic}<span class="drow-main"><b>${t[0]}</b>${heOn() ? heLine(t[2]) : `<small>${t[1]}</small>`}</span>
+    <span class="gpips" aria-hidden="true">${f.goals.map((g, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</span>${icon('caret-right')}</button>`;
+}
+function goalsRefresh(){
+  const el = document.getElementById('goalstrip');
+  if (!el || !dash || !dash.fun) return;
+  const was = Number(el.dataset.n), n = goalsDone(dash.fun);
+  el.outerHTML = goalStrip();
+  if (n <= was) return;
+  document.getElementById('goalstrip').classList.add('up');
+  announce(n + ' of 3 goals today');
+  notes([[988, .1, .2, .04], [1319, .2, .32, .045]]);
 }
 
 // ---- The Word Saver (an upgrade): her own deck of words and sentences ----
@@ -4753,6 +4852,7 @@ async function flushPending(){
       if (q[i].fn === 'mission') setDash(await call('apiMissionResult', session.name, session.pin, ...q[i].args));
       else if (q[i].fn === 'chat') setDash(await call('apiChatResult', session.name, session.pin, ...q[i].args));
       else if (q[i].fn === 'nest') setDash(await call('apiNestResult', session.name, session.pin, ...q[i].args));
+      else if (q[i].fn === 'fun') setDash(await call('apiFunResult', session.name, session.pin, ...q[i].args));
       else setDash(await call('apiGameResult', session.name, session.pin, q[i].game, q[i].level, q[i].correct, q[i].total, q[i].missed, q[i].right, q[i].second || 0));
     }
     catch(e){ if (e.app) continue; store.set(pendKey(), q.slice(i).concat(store.get(pendKey()) || [])); return; }
@@ -4762,7 +4862,7 @@ async function flushPending(){
 
 // Read-aloud (Hear it, word taps, Read to me): Chacho's recordings in docs/say (tools/voice_google.py). The phone's own voice
 // only for a text without a recording, or when the recording cannot play (offline).
-const SAY_V = 5;
+const SAY_V = 6;
 let SAY = null, sayAudio = null, sayLoading = false;
 // FNV-1a of the lower-cased text with its spaces collapsed; the same function as sayKey in tools/voice-list.js.
 function sayKey(text){
@@ -5893,6 +5993,7 @@ function msFinish(R, f){
       ${saveLine(R)}
       ${R.review || R.practice ? '' : `<div class="sub" style="font-size:13px">${pct}%${msShowClock() ? ' · ' + Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0') + ' minutes' : ''}</div>`}
     </div>
+    ${R.preview || R.practice ? '' : goalStrip()}
     ${m.hook && !R.review ? `<div class="glass panel"><div class="label">The answer to our question</div><div style="font-weight:700;margin-top:6px">${msMark(m.hook.reveal)}</div>
       ${R.guess === m.hook.a ? '<div class="sub" style="color:#047857;margin-top:4px">You guessed it!</div>' : ''}</div>` : ''}
     ${missedQ.length ? `<div class="glass panel"><div class="label">You will meet these again another day</div>${heLine(heOf('You will meet these again another day'))}<ul class="mmissed">${missedQ.map(([it, g]) => `<li>${esc(msListed(it, g))}</li>`).join('')}</ul></div>` : ''}
@@ -5926,6 +6027,7 @@ async function msSave(R, args){
     const pts = dash.justEarned;
     clear();
     saveSt(R, '', icon('check') + (lowKid() ? ' Saved' : ' Saved · +' + esc(pts) + ' points'));
+    goalsRefresh();
     endThen(R, () => celebrate(pts, j ? 'Station ' + Math.min(j.stations, j.goal) + ' of ' + j.goal + ' · ' + j.name : ''));
     if (j && !wasOpen && j.gate.state === 'open') endThen(R, () => setTimeout(() => toast('The gate to ' + j.gate.nextLabel + ' is open! Take the challenge on your map.'), 2300));
   } catch(e){
@@ -5974,6 +6076,7 @@ async function msSaveReview(R, correct, total){
     setDash(await call('apiGameResult', session.name, session.pin, 'review', dash.girl.level, correct, total, missed, right, 0));
     homeStale = true;
     status('', icon('check') + (lowKid() ? ' Saved' : dash.gameXp ? ' Saved · +' + dash.gameXp + ' XP' : ' Saved · XP is full for today'));
+    goalsRefresh();
   } catch(e){
     queueResult({ game: 'review', level: dash.girl.level, correct, total, missed, right, second: 0 });
     status('err', icon('wifi-slash') + ' Saved on this phone. It will sync when you are online.');
@@ -6174,7 +6277,7 @@ function chatSummary(){
   const n = CT.s.turns.length;
   return `<div class="glass panel ctsum"><div class="label">You talked with Chacho</div>
     <div class="row-flex mt-s" style="gap:14px;flex-wrap:wrap"><span><b>${CT.voice}</b> out loud</span><span><b>${CT.tiles}</b> with a tile</span><span><b>${n}</b> questions</span></div>
-    <div class="sub mt-s" id="ctsave" style="font-size:13px">${CT.practice ? (CT.preview ? 'Preview · nothing is saved' : 'Practice talk · no bonus today') : '<span class="mini-spin"></span> Saving…'}</div></div>`;
+    <div class="sub mt-s" id="ctsave" style="font-size:13px">${CT.practice ? (CT.preview ? 'Preview · nothing is saved' : 'Practice talk · no bonus today') : '<span class="mini-spin"></span> Saving…'}</div></div>${CT.where === 'home' && !CT.preview && !CT.practice ? goalStrip() : ''}`;
 }
 
 function chatClick(e){
@@ -6376,6 +6479,7 @@ async function chatSave(args){
     homeStale = true;
     const xp = dash.chatXp || 0;
     status(icon('check') + (xp && !lowKid() ? ' Saved · +' + xp + ' XP and coins' : xp ? ' Saved · coins too!' : ' Saved'));
+    goalsRefresh();
   } catch(e){
     if (e.app) return status(icon('warning') + ' ' + esc(e.message));
     queueResult({ fn: 'chat', args });
@@ -6495,8 +6599,9 @@ const friendTile = f => `<button class="fr ${f.ready ? '' : 'off'}" data-friend=
 
 function playHead(){
   const h = duelsHome, on = h ? h.friends.filter(f => f.online && f.ready).length : 0;
-  return `<div class="row-flex between phead" id="phead"><h1>Play</h1>${on ? `<span class="chip teal"><i class="gdot"></i>${on} online</span>` : ''}</div>`;
+  return `<div class="row-flex between phead" id="phead"><h1>Play</h1><span class="row-flex" style="gap:8px">${on ? `<span class="chip teal"><i class="gdot"></i>${on} online</span>` : ''}${chestChip()}</span></div>`;
 }
+const chestChip = () => { const f = dash && dash.fun; return f ? `<button class="chip chestchip${f.waiting ? ' hot' : ''}" data-fun="chest" aria-label="Chacho's chest: ${goalsDone(f)} of 3 goals">${chestPic}${f.waiting ? 'Open!' : goalsDone(f) + '/3'}</button>` : ''; };
 
 // Up to four faces; with more friends, three faces and "+N All", which opens the whole list.
 function togetherCard(){
@@ -6621,6 +6726,7 @@ function gamesPanel(d){
   const chip = lowKid() ? (full ? `<span class="chip teal">${icon('check')} Your pet is full today</span>` : '')
     : `<span class="chip ${full ? 'teal' : 'orange'}">${icon('lightning')} ${g.todayXp}/${g.dayCap} XP</span>`;
   return `<div class="glass solo"><div class="row-flex between"><span class="label">Play alone${heLine(heOf('Play alone'))}</span>${chip}</div>
+    ${d.fun ? `<div class="solo2">${[['crunch', 'eat', 'Crunch Time', 'Fast pairs'], ['oops', 'oops', 'Oops, Chacho!', 'Fix his words']].map(([k, po, n, s]) => `<button class="soft gf ${k}" data-fun="${k}"><img src="${cocoSrc(po)}" alt=""><span><b>${n}</b>${heOn() ? heLine(heOf(n)) : `<small>${s}</small>`}</span></button>`).join('')}</div>` : ''}
     <div class="solo4">${Object.keys(GAME_INFO).map(k => `<button class="soft gt ${k === rec ? 'rec' : ''}" data-game="${k}" aria-label="${GAME_INFO[k].name}: ${GAME_INFO[k].desc}${k === rec ? ' (warm-up)' : ''}">
       <span class="tile ${GAME_INFO[k].tile}">${icon(GAME_INFO[k].icon, 'duotone')}</span><b>${GAME_INFO[k].name}</b>${heLine(heOf(GAME_INFO[k].name))}</button>`).join('')}</div></div>`;
 }
@@ -7427,6 +7533,8 @@ function prefetch(){
     if (mw) urls.push(abs(ASSETS + 'missions/' + msFile(mw.mission.id) + '.js?v=' + MISSIONS_V));
     // Her level's talks with Chacho (the mission's talk and today's home scene); Chacho's face for the talk screen.
     if (dash && dash.chat) { urls.push(abs(ASSETS + 'talk/' + (MS_FILES[dash.girl.level] || 'a2') + '.js?v=' + TALK_V)); ['happy', 'thinking', 'celebrate'].forEach(m => urls.push(abs(cocoSrc(m)))); }
+    // The fun games and the faces they use, so they open without a connection too.
+    if (dash && dash.fun) { ['bank.js', 'play.js'].forEach(f => urls.push(abs(ASSETS + 'fun/' + f + '?v=' + FUN_V))); ['eat', 'oops', 'cool', 'laugh', 'surprised', 'shy'].forEach(m => urls.push(abs(cocoSrc(m)))); }
     sw.postMessage({ type: 'precache', urls });
   });
 }
@@ -10408,6 +10516,7 @@ const TABS = [['today', 'sun-horizon', 'Today'], ['journey', 'map-trifold', 'Jou
 function tabBar(d){
   const h = duelsHome, p = d && d.placement;
   const dot = {
+    today: !!(d && d.fun && d.fun.waiting && dashTab !== 'today'),
     play: !!(h && ((h.incoming || []).length || (h.challenges || []).length || (h.playing || []).length || (h.duos && (h.duos.incoming || []).length))),
     me: !!(p && p.due && d.girl.inApp) || (dashTab !== 'me' && writingNew(d))
   };
@@ -10604,7 +10713,7 @@ function todayMain(d, t){
     <div class="tm-main"><b>No mission today${heLine(heOf('No mission today'))}</b><span class="sub">Play a game or talk with Chacho for bonus points.</span></div>${catchUp}</div>`;
   if (!t.mission) return todayCard(t);
   if (t.done) return `<div class="glass tmain done"><span class="tcheck">${icon('check', 'bold')}</span>
-    <div class="tm-main"><b>Mission done!${heLine(heOf('Mission done!'))}</b><span class="sub">${esc(scoreText(t))}${lowKid() ? '' : ' · +' + esc(t.points) + ' points'} · next one tomorrow</span></div>${catchUp}</div>`;
+    <div class="tm-main"><b>Mission done!${heLine(heOf('Mission done!'))}</b><span class="sub">${esc(scoreText(t))}${lowKid() ? '' : ' · +' + esc(t.points) + ' points'}${d.fun ? '' : ' · next one tomorrow'}</span></div>${catchUp}</div>`;
   const info = MS_TYPES[t.section] || MS_TYPES.grammar, saved = msSaved(t);
   const left = saved ? Math.max(1, t.mission.n - (saved.res || []).filter(x => x != null).length) : 0;
   return `<div class="glass tmain">
@@ -10623,7 +10732,9 @@ function homePills(d){
   const c = d.chat, rec = warmupGame(d), he = heOn();
   const talk = c ? `<button class="glass hpill" id="chatgo"><img src="${cocoSrc(c.homeToday ? 'celebrate' : 'happy')}" alt="">
     <span><b>Talk to Chacho</b>${he ? `<small class="khe" dir="rtl" lang="he">${heOf('Talk to Chacho')}</small>` : `<small class="${c.homeToday ? '' : 'ok'}">${c.homeToday ? 'Done · talk again' : 'Bonus · 3 min'}</small>`}</span></button>` : '';
-  const game = invitePill() || `<button class="glass hpill" data-game="${rec}"><span class="tile sm ${GAME_INFO[rec].tile}">${icon(GAME_INFO[rec].icon, 'duotone')}</span>
+  const f = d.fun, gl = f && goalsLine(f);
+  const game = invitePill() || (f ? `<button class="glass hpill chestpill${f.waiting ? ' hot' : ''}" data-fun="chest">${chestPic}
+    <span><b>Chacho's chest</b>${he ? `<small class="khe" dir="rtl" lang="he">${gl[1]}</small>` : `<small class="${f.waiting ? 'ok' : ''}">${gl[0]}</small>`}</span></button>` : '') || `<button class="glass hpill" data-game="${rec}"><span class="tile sm ${GAME_INFO[rec].tile}">${icon(GAME_INFO[rec].icon, 'duotone')}</span>
     <span><b>${GAME_INFO[rec].name}</b>${he ? `<small class="khe" dir="rtl" lang="he">${heOf(GAME_INFO[rec].name)}</small>` : '<small>Game · 2 min</small>'}</span></button>`;
   return `<div class="hpills" id="hpills">${talk}${game}</div>`;
 }
